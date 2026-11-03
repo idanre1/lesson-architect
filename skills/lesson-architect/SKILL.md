@@ -29,7 +29,7 @@ Pin down four things: **starting knowledge**, **destination** (what the learner 
 
 - Infer what you can from the request and any attached material.
 - Ask at most one or two questions, and only when the answer would materially change the lesson (for example, "Have you used derivatives before?" for an optimization lesson). Otherwise state your assumptions and proceed. When you cannot ask (non-interactive runs), record assumptions in the blueprint's *Brief* and in the lesson's "Who this is for" line.
-- Format: default to Markdown. Choose a Jupyter notebook only when the user asks for one or when running and modifying code is itself how the learner will learn. Never force a notebook onto material better served by prose (piano, most proofs, most paper readings).
+- Format: default to Markdown. Choose a Jupyter notebook when the user asks for one, when running and modifying code is itself how the learner will learn, or for quantitative finance methods (see that section of [references/subject-adaptations.md](references/subject-adaptations.md)). Never force a notebook onto material better served by prose (piano, most proofs, most paper readings).
 - For a research paper, obtain and read the actual paper before planning. If you cannot access it, say so and do not teach claims you have not seen.
 
 ### 2. Write the blueprint before drafting

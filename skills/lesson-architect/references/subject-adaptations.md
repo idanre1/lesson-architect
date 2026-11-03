@@ -41,6 +41,24 @@ Rules:
 - Recompute every calculation during the correctness audit, preferably with code (e.g. Python's `fractions` for exact arithmetic).
 - For beginners, prefer exact small numbers and a model the learner can picture (balance, number line, area) — and state the model's limits.
 
+## Quantitative finance methods
+
+**Goal:** the learner can apply a quantitative method to real price or return data correctly, say which assumption makes it valid, and check the result with a number.
+
+**Format:** a Jupyter notebook by default, because computing the numbers is how the learner checks the method. Follow the notebook cycle in "When to use a notebook" below.
+
+Progression: the financial quantity in words (what money or risk it measures) → the definition and its units → the property that makes the method valid → a hand-sized numeric example the learner can check by hand → the same calculation on a small series with the library's functions → transfer to a changed condition (another frequency, another asset mix, a missing price).
+
+Rules:
+
+- **Teach only the correct method.** Do not show broken code or a wrong calculation as an example. Name a misconception in prose, state why it fails as a property ("the logarithm of a sum is not the sum of the logarithms"), and repair it by showing the correct calculation. A predict cell may ask the learner to commit to a guess before the correct result is computed.
+- **Use the library's own functions** for the method when the lesson lives in a library repository, so the lesson documents the code that is actually used. Import them; do not paste copies.
+- **Keep lessons out of the library's build.** In a library repository, save the lesson and its blueprint in a top-level `lessons/` folder with a short `README.md` that says it is teaching material. In an nbdev repository this folder must sit outside `nbs_path`, so nbdev does not export, test or publish it.
+- **Offline and deterministic.** Use hand-made numbers or synthetic data with a fixed seed. Never call a data vendor, a broker or an authenticated API from a lesson.
+- **Every result carries its units:** decimal or percent, log or simple, daily or annual, price return or total return.
+- **Time alignment is explicit.** Say when each value becomes known. A weight or a signal used for day t is fixed before day t's return.
+- **Self-checks are numbers.** End worked examples and solutions with an `assert` against a value computed another way (for example, a portfolio value ratio against the aggregated return).
+
 ## Piano and other physical skills
 
 **Goal:** the learner can perform a defined musical task to an observable standard and knows how to practice toward it.
