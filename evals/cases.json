@@ -1,5 +1,5 @@
 {
-  "description": "lesson-architect evaluation cases. 'lesson' cases are real sample lessons produced by following the skill; 'fixture' cases are deliberately defective inputs the structural checker must reject. Structural results never establish teaching quality; the qualitative verdicts live in each example's review.md.",
+  "description": "lesson-architect evaluation cases. 'lesson' cases are real sample lessons produced by following the skill; 'fixture' cases are deliberately defective inputs the structural checker must reject. Structural results never establish teaching quality; the qualitative verdicts live in each example's review.md. The deck_* entries do the same for the deck-architect skill: sample decks must pass check_deck.py (and build_deck.py when the toolchain is installed), deck fixtures must be rejected by the named checks, and each sample deck's review.md records the qualitative verdicts.",
   "qualitative_checks": [
     "Every learning outcome is taught and assessed",
     "Exercises require no untaught concepts",
@@ -48,39 +48,208 @@
       "id": "encyclopedic-summary",
       "path": "evals/fixtures/bad-encyclopedic.md",
       "kind": "general",
-      "must_fail": ["Orientation marker", "Learning outcomes listed", "Has a worked example", "Has exercises", "Has a synthesis"],
-      "must_warn": ["Sub-headings not mechanically repeated"]
+      "must_fail": [
+        "Orientation marker",
+        "Learning outcomes listed",
+        "Has a worked example",
+        "Has exercises",
+        "Has a synthesis"
+      ],
+      "must_warn": [
+        "Sub-headings not mechanically repeated"
+      ]
     },
     {
       "id": "misaligned-practice",
       "path": "evals/fixtures/bad-misaligned.md",
       "kind": "general",
-      "must_fail": ["Every outcome is assessed", "Guided practice precedes independent", "Worked example precedes first exercise", "Every exercise has a solution", "Hints/solutions separated"]
+      "must_fail": [
+        "Every outcome is assessed",
+        "Guided practice precedes independent",
+        "Worked example precedes first exercise",
+        "Every exercise has a solution",
+        "Hints/solutions separated"
+      ]
     },
     {
       "id": "paper-without-claim-separation",
       "path": "evals/fixtures/bad-paper-unseparated.md",
       "kind": "paper",
-      "must_fail": ["Paper lesson marks paper claim", "Paper lesson marks interpretation", "Paper lesson marks limitations", "Paper lesson lists sources"]
+      "must_fail": [
+        "Paper lesson marks paper claim",
+        "Paper lesson marks interpretation",
+        "Paper lesson marks limitations",
+        "Paper lesson lists sources"
+      ]
     },
     {
       "id": "unfilled-template",
       "path": "evals/fixtures/bad-unfilled-template.md",
       "kind": "general",
-      "must_fail": ["No unfilled template placeholders"]
+      "must_fail": [
+        "No unfilled template placeholders"
+      ]
     },
     {
       "id": "markdown-renamed-as-notebook",
       "path": "evals/fixtures/bad-renamed-markdown.ipynb",
       "kind": "general",
-      "must_fail": ["Notebook is valid JSON"]
+      "must_fail": [
+        "Notebook is valid JSON"
+      ]
     },
     {
       "id": "notebook-that-crashes",
       "path": "evals/fixtures/bad-notebook-crashes.ipynb",
       "kind": "general",
       "execute": true,
-      "must_fail": ["Executed in a clean kernel"]
+      "must_fail": [
+        "Executed in a clean kernel"
+      ]
     }
-  ]
+  ],
+  "deck_qualitative_checks": [
+    "Every leave-with point is carried by a main slide",
+    "Each main slide shows something the room can check",
+    "Terms are explained before they are used",
+    "Target-first framing holds",
+    "Numbers and formats checked against the source",
+    "Renders cleanly",
+    "Audience personas can follow it"
+  ],
+  "decks": [
+    {
+      "id": "migration-quota-v2",
+      "prompt": "Make a 20-minute PowerPoint deck for the gateway engineers presenting quota service v2. It builds on our tbucket rate-limit library; the fit-gap doc is source-fit-gap.md. They know rate limiting but not tbucket, and SRE has to decide what happens when a tenant has no rule.",
+      "dir": "examples/deck-quota-v2",
+      "deck": "deck.md",
+      "build": true
+    }
+  ],
+  "deck_fixtures": [
+    {
+      "id": "marketing-and-claims",
+      "path": "evals/deck-fixtures/bad-marketing.md",
+      "args": [],
+      "must_fail": [
+        "Voice: no emoji"
+      ],
+      "must_warn": [
+        "Voice: no marketing words",
+        "Voice: no exclamation marks",
+        "Voice: no bold chains",
+        "Main slides carry a table, format, diagram or code"
+      ]
+    },
+    {
+      "id": "leaked-names-and-ids",
+      "path": "evals/deck-fixtures/bad-leaks.md",
+      "args": [
+        "--blueprint",
+        "bad-leaks.blueprint.md"
+      ],
+      "must_fail": [
+        "Must not say"
+      ],
+      "must_warn": [
+        "Voice: no internal IDs"
+      ]
+    },
+    {
+      "id": "derivation-framing",
+      "path": "evals/deck-fixtures/bad-derivation.md",
+      "args": [
+        "--purpose",
+        "migrate"
+      ],
+      "must_fail": [
+        "Migration framing"
+      ],
+      "must_warn": [
+        "Migration wording"
+      ]
+    },
+    {
+      "id": "no-notes-over-budget",
+      "path": "evals/deck-fixtures/bad-no-notes.md",
+      "args": [
+        "--budget",
+        "3"
+      ],
+      "must_fail": [
+        "Notes on main slides",
+        "Slide budget"
+      ],
+      "must_warn": [
+        "Open points or decisions slide"
+      ]
+    },
+    {
+      "id": "unfilled-template",
+      "path": "evals/deck-fixtures/bad-placeholders.md",
+      "args": [],
+      "must_fail": [
+        "No unfilled placeholders"
+      ]
+    },
+    {
+      "id": "broken-mermaid-no-front-matter",
+      "path": "evals/deck-fixtures/bad-mermaid.md",
+      "args": [],
+      "must_fail": [
+        "Marp front matter",
+        "Mermaid blocks valid"
+      ]
+    },
+    {
+      "id": "stale-source",
+      "path": "evals/deck-fixtures/bad-stale.md",
+      "args": [
+        "--blueprint",
+        "bad-stale.blueprint.md"
+      ],
+      "must_fail": [
+        "Source unchanged"
+      ]
+    },
+    {
+      "id": "font-below-floor",
+      "path": "evals/deck-fixtures/bad-tiny-font.md",
+      "tool": "build",
+      "args": [
+        "--no-render"
+      ],
+      "must_fail": [
+        "Fonts at least 12 pt"
+      ]
+    }
+  ],
+  "deck_trigger_cases": {
+    "description": "Prompts for checking skill selection by hand or with an agent harness; not run by run_evals.py.",
+    "deck-architect": [
+      "Turn this design doc into a 30-minute slide deck for the review board.",
+      "Make PowerPoint slides with our corporate template presenting the v2 scheduler to the kernel team.",
+      "Present the new DMA engine to the team, showing which features of the old one it builds on."
+    ],
+    "lesson-architect": [
+      "Teach me how B-trees work as a Markdown lesson.",
+      "Quiz me on TCP congestion control, step by step."
+    ],
+    "neither": [
+      "Do a fit-gap analysis of the old DMA engine against the new requirements.",
+      "Fix the table formatting in slides.md."
+    ]
+  },
+  "deck_correction_replay": {
+    "description": "Main quality metric, run by hand: replay the corrections a user gave on a past deck as must-not-say items and blueprint rules, have the skill build a new deck for the same source from scratch, and count how many corrections the user would still have to give. Target: 0. Recorded in the example's review.md, never with private content in this repository.",
+    "correction_kinds": [
+      "framing: the deck describes how the target was derived",
+      "wrong actor or order in the running example",
+      "internal names, IDs or code names on slides",
+      "effort or cost talk",
+      "important slides in backup and filler in main",
+      "slides that only claim",
+      "too many slides"
+    ]
+  }
 }
