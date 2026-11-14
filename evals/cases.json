@@ -222,6 +222,27 @@
       "must_fail": [
         "Fonts at least 12 pt"
       ]
+    },
+    {
+      "id": "ascii-box-art",
+      "path": "evals/deck-fixtures/bad-ascii-art.md",
+      "args": [],
+      "must_warn": [
+        "Text diagrams convert to shapes"
+      ]
+    },
+    {
+      "id": "native-chain-and-timeline",
+      "path": "evals/deck-fixtures/native-blocks.md",
+      "tool": "build",
+      "args": [
+        "--no-render"
+      ],
+      "must_pass": [
+        "1 chain(s), 1 timeline(s)",
+        "Content fits by estimate",
+        "Fonts comfortably readable"
+      ]
     }
   ],
   "deck_trigger_cases": {

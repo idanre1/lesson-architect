@@ -104,8 +104,9 @@ def deck_part(cases: dict, problems: list[str]) -> None:
         fails, warns = "\n".join(rows(out, "FAIL")), "\n".join(rows(out, "WARN"))
         missing = [n for n in f.get("must_fail", []) if n not in fails]
         missing += [f"(warn) {n}" for n in f.get("must_warn", []) if n not in warns + fails]
-        ok = code != 0 and not missing
-        print(f"  fixture {f['id']:24} {'rejected' if ok else 'NOT CAUGHT'}" + (f" — missing: {missing}" if missing else ""))
+        missing += [f"(pass) {n}" for n in f.get("must_pass", []) if n not in "\n".join(rows(out, "PASS"))]
+        ok = (code != 0 or not f.get("must_fail")) and not missing
+        print(f"  fixture {f['id']:24} {('rejected' if f.get('must_fail') or f.get('must_warn') else 'as expected') if ok else 'NOT CAUGHT'}" + (f" — missing: {missing}" if missing else ""))
         if not ok:
             problems.append(f"deck fixture {f['id']}: expected failures not raised: {missing}")
 

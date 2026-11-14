@@ -22,6 +22,9 @@ import sys
 from collections import Counter
 from pathlib import Path
 
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import native_blocks  # noqa: E402
+
 DIRECTIVE_KEYS = (
     "class|paginate|header|footer|backgroundColor|backgroundImage|backgroundPosition|"
     "backgroundRepeat|backgroundSize|color|theme|size|headingDivider|style|math|lang|"
@@ -30,6 +33,7 @@ DIRECTIVE_KEYS = (
 DIRECTIVE_LINE = re.compile(rf"^\s*_?(?:{DIRECTIVE_KEYS})\s*:", re.I)
 COMMENT_RE = re.compile(r"<!--(.*?)-->", re.S)
 FENCE_RE = re.compile(r"^\s*(```+|~~~+)\s*([\w-]*)")
+ASCII_ART = re.compile(r"-+>|<-+|→|[┌┐└┘│─├┤]|\+-{2,}\+")
 MERMAID_TYPES = re.compile(
     r"^(flowchart|graph|sequenceDiagram|classDiagram|stateDiagram(-v2)?|erDiagram|gantt|"
     r"timeline|pie|mindmap|block-beta|packet-beta|journey|quadrantChart|gitGraph|xychart-beta)\b"
@@ -342,6 +346,13 @@ def check(deck: Path, args) -> Report:
     bad_mmd = [f"slide {s.number}" for s in slides for lang, c in s.code_blocks
                if lang == "mermaid" and not MERMAID_TYPES.match(c.strip())]
     rep.check(not bad_mmd, "Mermaid blocks valid", "unknown diagram type in " + brief(bad_mmd))
+
+    drawn = [f"slide {s.number}" for s in slides for lang, c in s.code_blocks
+             if lang in native_blocks.TEXT_LANGS and ASCII_ART.search(c)
+             and not native_blocks.code_block_native(lang, c.splitlines())]
+    rep.check(not drawn, "Text diagrams convert to shapes",
+              "drawn with characters, so PowerPoint shows them as code text; use a mermaid flowchart, "
+              "an `A --label--> B` chain or `t0 event` lines: " + brief(drawn), warn=True)
 
     big = []
     for s in content:
