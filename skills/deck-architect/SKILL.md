@@ -58,7 +58,7 @@ Only when the user explicitly asks to skip the reviews do you run straight throu
 Follow [references/quality-review.md](references/quality-review.md):
 
 1. `check_deck.py <deck>.md --blueprint <deck>.blueprint.md` covers structure, voice, must-not-say and drift. Fix every FAIL.
-2. `build_deck.py <deck>.md [--template T.potx] [--html]` builds the outputs and runs the render checks. Fix every FAIL in the Markdown, never in the PowerPoint. See [references/tooling.md](references/tooling.md) to install the tools without sudo.
+2. `build_deck.py <deck>.md [--template T.potx] [--html]` builds the outputs and runs the render checks, in desktop PowerPoint when it is reachable (also from WSL), otherwise in LibreOffice with a WARN. Fix every FAIL in the Markdown, never in the PowerPoint. See [references/tooling.md](references/tooling.md) to install the tools without sudo.
 3. Visual inspection: have a subagent look at the contact sheets (use a cheaper vision-capable model, or the one the user named).
 4. Persona review: have a subagent do a cold read for each audience group, always including the owner of any neighbouring block.
 5. Correctness audit: check numbers, "same as" claims, the example's actor and order, and the open points against the sources.

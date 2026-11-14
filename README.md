@@ -36,7 +36,9 @@ skills/deck-architect/            ← sibling skill: technical decks (Marp + Pow
 └── scripts/
     ├── check_deck.py             ← structure, voice, must-not-say, drift (stdlib)
     ├── md2pptx.py                ← Marp Markdown to editable PowerPoint (python-pptx), optional .potx
-    ├── build_deck.py             ← Mermaid render, PowerPoint, LibreOffice render checks, contact sheets
+    ├── native_blocks.py          ← flowcharts, ASCII chains and timelines that become native shapes or tables
+    ├── build_deck.py             ← Mermaid render, PowerPoint, render checks (desktop PowerPoint, else LibreOffice), contact sheets
+    ├── pptx_render.ps1           ← desktop PowerPoint render and shape measurement (Windows, or WSL through powershell.exe)
     └── setup_tools.sh            ← installs node, Marp, Mermaid, Chrome, LibreOffice without sudo
 examples/                         ← four sample lessons and one sample deck, each with blueprint + review
 evals/                            ← evaluation cases, defective fixtures (lessons and decks), runner
@@ -128,7 +130,7 @@ cp -r skills/deck-architect ~/.copilot/skills/        # or: ln -s "$PWD/skills/d
 bash ~/.copilot/skills/deck-architect/scripts/setup_tools.sh   # optional: Marp, Mermaid, Chrome, LibreOffice into ~/.cache/deck-architect
 ```
 
-`check_deck.py` needs only Python. `md2pptx.py` and `build_deck.py` need `python-pptx`, `pymupdf` and `pillow` (for example `uv run --with python-pptx --with pymupdf --with pillow python ...`). Without the toolchain, `build_deck.py --no-render` still builds and checks the PowerPoint.
+`check_deck.py` needs only Python. `md2pptx.py` and `build_deck.py` need `python-pptx`, `pymupdf` and `pillow` (for example `uv run --with python-pptx --with pymupdf --with pillow python ...`). Without the toolchain, `build_deck.py --no-render` still builds and checks the PowerPoint. When desktop PowerPoint is reachable (Windows, or WSL with `powershell.exe`), the render checks use it; otherwise they use LibreOffice and warn that line breaks may differ.
 
 ```text
 /deck-architect A 20-minute design review of our new compaction scheduler for the storage team. Source: docs/compaction.md. PowerPoint with templates/corp.potx.
@@ -145,7 +147,7 @@ uv run --with python-pptx --with pymupdf --with pillow python ~/.copilot/skills/
 |---|---|---|
 | Quota service v2, built on a token-bucket library (synthetic) | migrate | [examples/deck-quota-v2](examples/deck-quota-v2) |
 
-The evaluation runner's **Part C** runs `check_deck.py` on the sample deck and on eight defective deck fixtures (marketing and claim-only slides, leaked names and IDs, derivation framing, missing notes and over budget, unfilled template, broken Mermaid, stale source, text below 12 pt), builds the sample when `python-pptx` is available, and confirms the sample's `review.md` records a verdict for every deck check. `evals/cases.json` also lists trigger prompts and the correction-replay procedure, which are run by hand.
+The evaluation runner's **Part C** runs `check_deck.py` on the sample deck and on nine defective deck fixtures (marketing and claim-only slides, leaked names and IDs, derivation framing, missing notes and over budget, unfilled template, broken Mermaid, stale source, text below 12 pt, box art that stays code text), builds a fixture whose ASCII chain and timeline must become native objects, builds the sample when `python-pptx` is available, and confirms the sample's `review.md` records a verdict for every deck check. `evals/cases.json` also lists trigger prompts and the correction-replay procedure, which are run by hand.
 
 ## Limitations
 
