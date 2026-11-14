@@ -35,7 +35,7 @@ Outputs: `deck.pptx` beside the deck. Everything else goes in `deck.build/`: the
 1. **Desktop PowerPoint**, on Windows or from WSL through `powershell.exe`. `scripts/pptx_render.ps1` opens a copy read-only and without a window, saves a PDF, and reports every shape's real size. It leaves your open presentations alone and quits PowerPoint only if it started it. With this render, "Tables as tall as estimated", "Text boxes as tall as estimated" and "Code inside its panel" compare PowerPoint's own layout with the estimate.
 2. **LibreOffice**, when PowerPoint cannot be reached. The build adds the WARN "Rendered with LibreOffice", because LibreOffice breaks lines and spaces rows differently. Treat its overflow results as approximate and recheck in PowerPoint before you present.
 
-`--renderer powerpoint` fails instead of falling back. `--renderer libreoffice` skips PowerPoint.
+`--renderer powerpoint` fails instead of falling back. `--renderer libreoffice` skips PowerPoint. Predicting the PowerPoint layout from a LibreOffice render is planned, not implemented; the measurements and design are in [powerpoint-prediction.md](powerpoint-prediction.md).
 
 Text is measured with the theme font's own files, through Pillow. The build looks in the Windows font folders (also `/mnt/c/Windows/Fonts` on WSL), then asks `fc-match`. The row "Text measured with font files" says which file it used. A corporate font that only Windows has installed for your user is not visible from WSL. Copy its `.ttf` files to `~/.local/share/fonts/` and run `fc-cache`. Without a font file the converter falls back to an average glyph width, so sizes are less exact.
 
