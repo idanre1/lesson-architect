@@ -5,13 +5,16 @@
    build copy of the deck that points at the images.
 2. Builds DECK.pptx beside the deck (md2pptx.py; --template for a corporate theme).
 3. Optionally builds Marp HTML (--html) and Marp PNGs with a clipping check (--marp-png).
-4. Renders the PPTX to PDF with LibreOffice and checks: text off the slide or in the
-   footer band, smallest font per slide, slide and notes counts.
+4. Renders the PPTX to PDF -- with the user's desktop PowerPoint when running on Windows or
+   WSL (pptx_render.ps1, read-only, no window), otherwise with LibreOffice (one WARN) -- and
+   checks: text off the slide, overlapping or in the footer band, words broken across lines,
+   smallest font per slide, slide and notes counts; with PowerPoint also text and tables that
+   grew past their estimated boxes and code wider than its panel.
 5. Writes contact sheets (6 slides each) and per-slide PNGs for visual inspection.
 
 Usage:
   build_deck.py DECK.md [--template T.potx] [--html] [--marp-png] [--min-pt 12]
-                [--out-dir DIR] [--no-render] [--layout-content NAME] ...
+                [--out-dir DIR] [--no-render] [--renderer auto|powerpoint|libreoffice] ...
 
 Needs python-pptx, pymupdf and pillow, plus the tools from setup_tools.sh
 (found through $DECK_TOOLS/env.sh or ~/.cache/deck-architect/env.sh).
@@ -32,6 +35,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import md2pptx  # noqa: E402
+import native_blocks  # noqa: E402
 
 MERMAID_RE = re.compile(r"^```mermaid[ \t]*\n(.*?)\n```[ \t]*$", re.S | re.M)
 IMG_RE = re.compile(r"^(\s*!\[[^\]]*\]\()([^)\s]+)(\))", re.M)
@@ -42,7 +46,7 @@ class Report:
         self.rows = []
 
     def add(self, status, name, detail=""):
-        self.rows.append((status, name, "" if status == "PASS" and not name.startswith(("PowerPoint built", "Contact", "Mermaid", "Slide count")) else detail))
+        self.rows.append((status, name, "" if status == "PASS" and not name.startswith(("PowerPoint built", "Contact", "Mermaid", "Slide count", "Rendered with", "Text measured", "Text diagrams")) else detail))
 
     def print(self):
         for s, n, d in self.rows:
@@ -81,10 +85,12 @@ def render_mermaid(src: Path, out: Path, env: dict, rep: Report) -> Path:
     mcfg = out / "mermaid.json"
     mcfg.write_text(json.dumps({k: {"useMaxWidth": False} for k in
                                 ("flowchart", "sequence", "class", "state", "er", "gantt", "journey", "timeline")}))
-    failed = []
+    failed, done = [], {}
 
     def replace(m):
         code = m.group(1)
+        if code in done:
+            return done[code]
         h = hashlib.sha256(code.encode()).hexdigest()[:12]
         png = ddir / f"{h}.png"
         if not png.exists():
@@ -98,17 +104,25 @@ def render_mermaid(src: Path, out: Path, env: dict, rep: Report) -> Path:
             if p.returncode != 0 or not png.exists():
                 failed.append(f"{h}: {(p.stderr or p.stdout).strip().splitlines()[-1:]}")
                 return m.group(0)
-        return f"![]({os.path.relpath(png, out)})"
+        done[code] = f"![]({os.path.relpath(png, out)})"
+        return done[code]
 
-    built = MERMAID_RE.sub(replace, text)
-    built = IMG_RE.sub(lambda m: m.group(1) + (m.group(2) if m.group(2).startswith(("http", "/", "diagrams/"))
-                                               else os.path.relpath(src.parent / m.group(2), out)) + m.group(3), built)
+    def fix_paths(t):
+        return IMG_RE.sub(lambda m: m.group(1) + (m.group(2) if m.group(2).startswith(("http", "/", "diagrams/"))
+                                                  else os.path.relpath(src.parent / m.group(2), out)) + m.group(3), t)
+    built = fix_paths(MERMAID_RE.sub(replace, text))
+    # PowerPoint copy: flowcharts md2pptx can draw stay as code and become native shapes
+    native = [b for b in blocks if native_blocks.parse_flowchart(b)]
+    built_pptx = fix_paths(MERMAID_RE.sub(lambda m: m.group(0) if native_blocks.parse_flowchart(m.group(1)) else replace(m),
+                                          text))
     if blocks:
         rep.add("FAIL" if failed else "PASS", "Mermaid diagrams rendered",
-                "; ".join(failed) if failed else f"{len(blocks)} diagram(s)")
-    dst = out / src.name
+                "; ".join(failed) if failed else f"{len(blocks)} diagram(s); in PowerPoint {len(native)} as native "
+                f"shapes, {len(blocks) - len(native)} as pictures")
+    dst, dst_pptx = out / src.name, out / (src.stem + ".pptx.md")
     dst.write_text(built, encoding="utf-8")
-    return dst
+    dst_pptx.write_text(built_pptx, encoding="utf-8")
+    return dst, dst_pptx
 
 
 def marp(build_md: Path, out: Path, env: dict, rep: Report, html: bool, png: bool):
@@ -170,12 +184,56 @@ def check_diagrams(rep: Report, pptx: Path, ddir: Path, min_pt: float):
             "use flowchart LR, fewer nodes or shorter labels, or give the diagram the full slide: " + ", ".join(small))
 
 
-def render_pptx(pptx: Path, out: Path, env: dict, rep: Report, report: list[dict]):
+def powerpoint_host():
+    """('windows' | 'wsl', powershell executable) when desktop PowerPoint can be driven, else (None, reason)."""
+    if sys.platform == "win32":
+        exe = shutil.which("powershell") or shutil.which("pwsh")
+        return ("windows", exe) if exe else (None, "powershell not found")
+    try:
+        wsl = "microsoft" in Path("/proc/version").read_text().lower()
+    except OSError:
+        wsl = False
+    if not wsl:
+        return None, "not running on Windows or WSL"
+    exe = shutil.which("powershell.exe")
+    return ("wsl", exe) if exe else (None, "powershell.exe not on PATH (WSL interop disabled?)")
+
+
+def win_path(p: Path, host: str) -> str:
+    if host == "windows":
+        return str(p)
+    return subprocess.run(["wslpath", "-w", str(p)], capture_output=True, text=True, check=True).stdout.strip()
+
+
+def render_powerpoint(pptx: Path, out: Path, host: str, exe: str):
+    """PDF and measurements from desktop PowerPoint, or (None, None, reason)."""
+    copy = out / "render-copy.pptx"       # a copy, so a deck the user has open in PowerPoint is never touched
+    shutil.copyfile(pptx, copy)
+    pdf, js = out / (pptx.stem + ".pdf"), out / "powerpoint.json"
+    for f in (pdf, js):
+        f.unlink(missing_ok=True)
+    script = Path(__file__).resolve().parent / "pptx_render.ps1"
+    try:
+        p = subprocess.run([exe, "-NoProfile", "-NonInteractive", "-ExecutionPolicy", "Bypass",
+                            "-File", win_path(script, host), "-Pptx", win_path(copy, host),
+                            "-Pdf", win_path(pdf, host), "-Json", win_path(js, host)],
+                           capture_output=True, text=True, timeout=600)
+    except (subprocess.SubprocessError, OSError) as e:
+        return None, None, str(e)[:200]
+    finally:
+        copy.unlink(missing_ok=True)
+    if p.returncode != 0 or not pdf.exists() or not js.exists():
+        msg = [l for l in (p.stderr or p.stdout).splitlines() if l.strip()]
+        return None, None, (msg[0] if msg else f"exit {p.returncode}")[:200]
+    return pdf, json.loads(js.read_text(encoding="utf-8-sig")), ""
+
+
+def render_libreoffice(pptx: Path, out: Path, env: dict, rep: Report):
     soffice = env.get("DECK_SOFFICE") or shutil.which("soffice", path=env.get("PATH")) \
         or shutil.which("libreoffice", path=env.get("PATH"))
     if not soffice:
         rep.add("SKIP", "PowerPoint rendered", "LibreOffice not found (run setup_tools.sh); render checks not run")
-        return
+        return None
     home = out / "lo-home"
     home.mkdir(exist_ok=True)
     e = dict(env, HOME=str(home))
@@ -183,7 +241,64 @@ def render_pptx(pptx: Path, out: Path, env: dict, rep: Report, report: list[dict
     pdf = out / (pptx.stem + ".pdf")
     if p.returncode != 0 or not pdf.exists():
         rep.add("FAIL", "PowerPoint rendered", (p.stderr or p.stdout)[-300:])
-        return
+        return None
+    return pdf
+
+
+def check_powerpoint(rep: Report, data: dict, pptx: Path):
+    """PowerPoint's own measurements: text taller or wider than its box, tables taller than planned."""
+    from pptx import Presentation
+    planned = {(i, sh.shape_id): sh.height / 12700
+               for i, s in enumerate(Presentation(str(pptx)).slides, 1) for sh in s.shapes}
+    grown, tall, wide = [], [], []
+    for o in data.get("shapes") or []:
+        k = (o["slide"], o["id"])
+        if o.get("table") and k in planned and o["height"] - planned[k] > 2:
+            grown.append(f"slide {o['slide']} (+{o['height'] - planned[k]:.0f} pt)")
+        if (o.get("text_excess_h") or 0) > 2:
+            tall.append(f"slide {o['slide']} '{o['name'][:24]}' (+{o['text_excess_h']:.0f} pt)")
+        if o.get("wrap") is False and (o.get("text_excess_w") or 0) > 1:
+            wide.append(f"slide {o['slide']} '{o['name'][:24]}' (+{o['text_excess_w']:.0f} pt)")
+    rep.add("WARN" if grown else "PASS", "Tables as tall as estimated",
+            "PowerPoint grew: " + "; ".join(grown[:6]) + " -- check the overlap and footer results")
+    rep.add("WARN" if tall else "PASS", "Text boxes as tall as estimated", "; ".join(tall[:6]))
+    rep.add("FAIL" if wide else "PASS", "Code inside its panel", "; ".join(wide[:6]))
+
+
+def broken_words(doc, deck_text: str) -> list[str]:
+    """A word from the deck split across two lines (PowerPoint breaks words that do not fit the box)."""
+    words = set(re.findall(r"\w+", deck_text))
+    hits = []
+    for i, page in enumerate(doc):
+        for b in page.get_text("dict")["blocks"]:
+            lines = ["".join(s["text"] for s in l["spans"]).strip() for l in b.get("lines", [])]
+            for a, c in zip(lines, lines[1:]):
+                ma, mc = re.search(r"(\w+)$", a), re.match(r"(\w+)", c)
+                if ma and mc and len(ma.group(1) + mc.group(1)) >= 6 and ma.group(1) + mc.group(1) in words \
+                        and not (ma.group(1) in words and mc.group(1) in words):
+                    hits.append(f"slide {i + 1}: '{ma.group(1)}|{mc.group(1)}'")
+    return hits
+
+
+def render_pptx(pptx: Path, out: Path, env: dict, rep: Report, report: list[dict], renderer: str, deck_text: str):
+    pdf = data = None
+    if renderer != "libreoffice":
+        host, exe = powerpoint_host()
+        why = exe
+        if host:
+            pdf, data, why = render_powerpoint(pptx, out, host, exe)
+        if pdf:
+            rep.add("PASS", "Rendered with PowerPoint", f"desktop PowerPoint {data.get('version')} via {host}")
+        elif renderer == "powerpoint":
+            rep.add("FAIL", "PowerPoint rendered", why)
+            return
+        else:
+            rep.add("WARN", "Rendered with LibreOffice", f"PowerPoint not reachable ({why}); line breaks and spacing "
+                    "may differ slightly in PowerPoint -- re-run on Windows or WSL for the exact layout")
+    if pdf is None:
+        pdf = render_libreoffice(pptx, out, env, rep)
+        if pdf is None:
+            return
     import pymupdf as fitz
     from PIL import Image, ImageDraw
 
@@ -227,6 +342,11 @@ def render_pptx(pptx: Path, out: Path, env: dict, rep: Report, report: list[dict
     ov = sorted(overlaps, key=lambda s: int(s.split()[1].rstrip(":")))
     rep.add("FAIL" if ov else "PASS", "No overlapping text", "; ".join(ov[:6]) + (f" … ({len(ov)})" if len(ov) > 6 else ""))
     rep.add("WARN" if footer else "PASS", "No text in the footer band", "; ".join(sorted(set(footer))[:6]))
+    broken = broken_words(doc, deck_text)
+    rep.add("FAIL" if broken else "PASS", "No word broken across lines",
+            "widen the column or shorten the identifier: " + "; ".join(broken[:6]))
+    if data:
+        check_powerpoint(rep, data, pptx)
 
     pdir = out / "pages"
     shutil.rmtree(pdir, ignore_errors=True)
@@ -267,7 +387,9 @@ def main(argv=None) -> int:
     ap.add_argument("--marp-png", action="store_true", help="also export Marp PNGs and check clipping")
     ap.add_argument("--min-pt", type=float, default=12)
     ap.add_argument("--char-w", type=float, help="average glyph width in em (default: from the theme font)")
-    ap.add_argument("--no-render", action="store_true", help="skip the LibreOffice render checks")
+    ap.add_argument("--no-render", action="store_true", help="skip the render checks")
+    ap.add_argument("--renderer", choices=("auto", "powerpoint", "libreoffice"), default="auto",
+                    help="auto: desktop PowerPoint on Windows/WSL, else LibreOffice (default)")
     args = ap.parse_args(argv)
 
     src = Path(args.deck).resolve()
@@ -276,23 +398,35 @@ def main(argv=None) -> int:
     pptx = Path(args.out).resolve() if args.out else src.with_suffix(".pptx")
     env, rep = tool_env(), Report()
 
-    build_md = render_mermaid(src, out, env, rep)
+    build_md, build_pptx_md = render_mermaid(src, out, env, rep)
     font = md2pptx.template_font(args.template)
-    sub = font
-    if shutil.which("fc-match"):
+    lo_render = not args.no_render and (args.renderer == "libreoffice"
+                                        or args.renderer == "auto" and not powerpoint_host()[0])
+    args.font_lines = lo_render
+    if lo_render and shutil.which("fc-match"):
         sub = run(["fc-match", "-f", "%{family}", font], env).stdout.split(",")[0].strip() or font
-    if sub.lower() != font.lower() and not args.char_w:
-        args.char_w = max(md2pptx.FONT_W.get(font.lower(), 0.52), md2pptx.FONT_W.get(sub.lower(), 0.55))
-        rep.add("WARN", "Theme font installed", f"'{font}' is not installed; the render uses '{sub}', so text is "
-                f"sized for the wider of the two and will look a little loose in PowerPoint")
-    report = md2pptx.build(build_md, pptx, args)
+        if sub.lower() != font.lower():
+            args.measure_fonts = [sub]
+            if not args.char_w:
+                args.char_w = max(md2pptx.FONT_W.get(font.lower(), 0.52), md2pptx.FONT_W.get(sub.lower(), 0.55))
+            rep.add("WARN", "Theme font installed", f"'{font}' is not installed; LibreOffice renders with '{sub}', so "
+                    f"text is sized for the wider of the two and will look a little loose in PowerPoint")
+    ffile = md2pptx.find_font_file(font)
+    rep.add("PASS" if ffile else "WARN", "Text measured with font files",
+            f"'{font}' from {ffile}" if ffile else f"'{font}' not found, so sizes come from an average glyph width; "
+            "install the font for exact fitting (see references/tooling.md)")
+    report = md2pptx.build(build_pptx_md, pptx, args)
     (out / "pptx-report.json").write_text(json.dumps(report, indent=1))
     rep.add("PASS", "PowerPoint built", f"{pptx} ({len(report)} slides"
             + (f", template {Path(args.template).name})" if args.template else ")"))
+    kinds = Counter(k for r in report for k in r.get("native", []) if k != "flowchart")
+    if kinds:
+        rep.add("PASS", "Text diagrams drawn natively",
+                ", ".join(f"{v} {k}(s)" for k, v in sorted(kinds.items())) + " as editable shapes or tables")
     missing = [str(r["slide"]) for r in report if r["role"] == "content" and not r["notes"]]
     rep.add("WARN" if missing else "PASS", "Speaker notes carried over", "no notes on slides " + ", ".join(missing))
     unfit = [str(r["slide"]) for r in report if not r["fits"]]
-    rep.add("FAIL" if unfit else "PASS", "Content fits by estimate", "still too tall at the smallest scale: " + ", ".join(unfit))
+    rep.add("FAIL" if unfit else "PASS", "Content fits by estimate", "still too tall at the smallest size: " + ", ".join(unfit))
 
     check_fonts(rep, report, args.min_pt)
     check_diagrams(rep, pptx, out / "diagrams", args.min_pt)
@@ -301,7 +435,7 @@ def main(argv=None) -> int:
     if args.no_render:
         rep.add("SKIP", "PowerPoint rendered", "--no-render")
     else:
-        render_pptx(pptx, out, env, rep, report)
+        render_pptx(pptx, out, env, rep, report, args.renderer, src.read_text(encoding="utf-8"))
     rep.print()
     return 1 if rep.failed else 0
 
