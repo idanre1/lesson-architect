@@ -1,0 +1,44 @@
+# Tools: build, render and troubleshoot
+
+## Install once (no sudo)
+
+```
+bash <skill-dir>/scripts/setup_tools.sh          # into ~/.cache/deck-architect (or $DECK_TOOLS)
+```
+
+It installs a portable Node (when no Linux Node 18+ is on PATH), Marp CLI, Mermaid CLI, and Chrome for Testing. It also fetches any shared libraries Chrome is missing (from apt packages, extracted without root) and an extracted LibreOffice AppImage, then writes `env.sh`. `build_deck.py` reads `env.sh` by itself.
+
+The Python scripts need `python-pptx`, `pymupdf` and `pillow`; `check_deck.py` needs only the standard library. With uv:
+
+```
+uv run --no-project --with python-pptx --with pymupdf --with pillow python <skill-dir>/scripts/build_deck.py deck.md
+```
+
+## Commands
+
+| Step | Command |
+|---|---|
+| Structural and voice check | `check_deck.py deck.md --blueprint deck.blueprint.md` |
+| Build PowerPoint, render, check | `build_deck.py deck.md [--template corp.potx]` |
+| Also Marp HTML / Marp PNG clip check | `build_deck.py deck.md --html --marp-png` |
+| Template layouts | `md2pptx.py --list-layouts corp.potx` |
+| Converter only (no render) | `md2pptx.py deck.md -o deck.pptx [--template ...] [--report r.json]` |
+| Source hash for the blueprint | `sha256sum source.md \| cut -c1-16` |
+
+Outputs: `deck.pptx` beside the deck. Everything else goes in `deck.build/`: the build copy of the Markdown, `diagrams/`, `deck.pdf`, `pages/slide-NN.png`, `sheet-N.png` and `pptx-report.json`. With `--html` it also holds `deck.html`. Do not commit `deck.build/`.
+
+## Known traps
+
+| Symptom | Cause | Fix |
+|---|---|---|
+| `npx` runs but tools fail oddly on WSL | PATH finds the Windows `node` under `/mnt/c` | `setup_tools.sh` installs a Linux Node and `env.sh` puts it first |
+| Chrome exits with "error while loading shared libraries" | Missing `libnss3`, `libnspr4`, `libasound2`, … | Re-run `setup_tools.sh`; it extracts the missing packages into `$DECK_TOOLS/libs` |
+| LibreOffice hangs or reports a profile lock | Another soffice is running with the same profile | `build_deck.py` uses its own `HOME` in `deck.build/lo-home`; close other soffice runs |
+| Code lines wrap in the rendered PowerPoint | LibreOffice substitutes a wider font for Consolas | The converter sizes code at 0.62 em per character; shorten lines when it still wraps |
+| A DOM overflow check on Marp HTML passes everything | Marp's HTML shows one slide at a time | Check the PNG export (`--marp-png`) or the PowerPoint render, not the HTML DOM |
+| Table words break mid-word in Marp | Narrow columns in `cols` layouts | Shorten cells, give the wide column more room with a CSS class in the deck's `style`, or split the slide |
+| Text looks fine in PowerPoint, but the render check reports the footer band | The size estimate is slightly low for this font | Trust the render; trim the slide |
+| Diagram missing in the PowerPoint | `md2pptx.py` was run directly on a deck with Mermaid blocks | Use `build_deck.py`; it renders Mermaid first |
+| White text on pale table rows or code boxes | The template's content layout has a dark background and the table style uses its light text colour | The converter prefers a light-background content layout and sets table and code text colours itself; pick a light layout with `--layout-content` if the auto-pick is wrong (`md2pptx.py --list-layouts T.potx` shows each background) |
+| Tables wrap more than planned and overlap the text below | The template's font is not installed and the render uses a wider one | `build_deck.py` warns "Theme font installed" and sizes text for the wider font; the "No overlapping text" check catches what is left |
+| Diagram labels unreadable | A tall flowchart placed in half a slide | Full width, `flowchart LR`, short labels; the "Diagram labels" check gives the placed size |
