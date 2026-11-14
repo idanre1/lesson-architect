@@ -56,6 +56,12 @@ Inspection date: 2026-10-19.
 
 - He, Zhang, Ren, Sun. *Deep Residual Learning for Image Recognition*. arXiv:1512.03385v1 (2015). https://arxiv.org/abs/1512.03385 — read in full for the research-paper sample; claims checked against the text (see `examples/paper-resnet/review.md`).
 
+## deck-architect
+
+Written for this repository from a working session in which a real (private) design-review deck was planned, drafted, and corrected by its presenter. The rules in `references/migration.md` and `references/voice.md`, and the must-not-say mechanism, generalise those corrections; no content from that deck or its sources is in this repository. The sample deck (`examples/deck-quota-v2`) and every deck fixture are synthetic.
+
+Tools used at run time, not vendored: Marp CLI (MIT), Mermaid CLI (MIT), python-pptx (MIT), PyMuPDF (AGPL-3.0, used as an installed library by `build_deck.py` only), Pillow (HPND), LibreOffice (MPL-2.0), Chrome for Testing via Puppeteer.
+
 ## License of this skill
 
 Apache-2.0, matching this repository's `LICENSE`.

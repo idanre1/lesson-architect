@@ -12,6 +12,8 @@ It replaces "detailed but disconnected" output with a fixed workflow:
 
 Two modes: **Author** (default; one complete lesson file, no interview) and **Tutor** (only when asked; interactive, diagnostic, evidence-based).
 
+The repository also holds a sibling skill, **deck-architect**, for technical presentations to expert engineers (see [deck-architect](#deck-architect) below).
+
 ## Layout
 
 ```text
@@ -27,8 +29,17 @@ skills/lesson-architect/          ← the skill (this folder is what gets instal
 │   ├── lesson-template.md
 │   └── notebook-template.ipynb   ← genuine nbformat-4 notebook
 └── scripts/check_lesson.py       ← structural checker (stdlib; optional nbformat/nbclient)
-examples/                         ← four sample lessons, each with blueprint + review
-evals/                            ← evaluation cases, defective fixtures, runner
+skills/deck-architect/            ← sibling skill: technical decks (Marp + PowerPoint)
+├── SKILL.md
+├── references/                   ← briefing, migration, slides, voice, quality-review, tooling
+├── assets/                       ← deck blueprint template, Marp deck template
+└── scripts/
+    ├── check_deck.py             ← structure, voice, must-not-say, drift (stdlib)
+    ├── md2pptx.py                ← Marp Markdown to editable PowerPoint (python-pptx), optional .potx
+    ├── build_deck.py             ← Mermaid render, PowerPoint, LibreOffice render checks, contact sheets
+    └── setup_tools.sh            ← installs node, Marp, Mermaid, Chrome, LibreOffice without sudo
+examples/                         ← four sample lessons and one sample deck, each with blueprint + review
+evals/                            ← evaluation cases, defective fixtures (lessons and decks), runner
 PROVENANCE.md                     ← sources inspected, ideas borrowed, licensing decisions
 ```
 
@@ -104,6 +115,38 @@ python3 ~/.copilot/skills/lesson-architect/scripts/check_lesson.py paper-lesson.
 | *Deep Residual Learning for Image Recognition* (paper) | Markdown | [examples/paper-resnet](examples/paper-resnet) |
 | First right-hand melody (beginner piano) | Markdown | [examples/piano-first-melody](examples/piano-first-melody) |
 
+## deck-architect
+
+Builds technical presentations for expert engineering audiences: design briefings and design reviews (**brief**), and talks that present a new design through the features of an existing one (**migrate**, ideally from a fit-gap or mapping document). The deck source is Marp Markdown with speaker notes; the PowerPoint is regenerated from it, optionally in a corporate `.potx` template.
+
+Workflow: **brief → blueprint → review 1 → first draft → review 2 → qualification passes → delivery**. The skill stops for the user after the blueprint and again after the first draft. The qualification passes (structural and voice check, render checks, a visual subagent, persona subagents, a correctness audit) run only on the approved draft. Every user correction becomes a rule in the blueprint (`## Must not say`, `## How the deck should read`), which the checker enforces.
+
+Install it like lesson-architect, or link it so edits apply live:
+
+```bash
+cp -r skills/deck-architect ~/.copilot/skills/        # or: ln -s "$PWD/skills/deck-architect" ~/.copilot/skills/deck-architect
+bash ~/.copilot/skills/deck-architect/scripts/setup_tools.sh   # optional: Marp, Mermaid, Chrome, LibreOffice into ~/.cache/deck-architect
+```
+
+`check_deck.py` needs only Python. `md2pptx.py` and `build_deck.py` need `python-pptx`, `pymupdf` and `pillow` (for example `uv run --with python-pptx --with pymupdf --with pillow python ...`). Without the toolchain, `build_deck.py --no-render` still builds and checks the PowerPoint.
+
+```text
+/deck-architect A 20-minute design review of our new compaction scheduler for the storage team. Source: docs/compaction.md. PowerPoint with templates/corp.potx.
+
+/deck-architect Present the v2 DMA engine to the driver team through the features of the v1 engine they know. The fit-gap is docs/dma-fitgap.md.
+```
+
+```bash
+python3 ~/.copilot/skills/deck-architect/scripts/check_deck.py deck.md --blueprint deck.blueprint.md
+uv run --with python-pptx --with pymupdf --with pillow python ~/.copilot/skills/deck-architect/scripts/build_deck.py deck.md --template corp.potx --html
+```
+
+| Sample | Purpose | Folder |
+|---|---|---|
+| Quota service v2, built on a token-bucket library (synthetic) | migrate | [examples/deck-quota-v2](examples/deck-quota-v2) |
+
+The evaluation runner's **Part C** runs `check_deck.py` on the sample deck and on eight defective deck fixtures (marketing and claim-only slides, leaked names and IDs, derivation framing, missing notes and over budget, unfilled template, broken Mermaid, stale source, text below 12 pt), builds the sample when `python-pptx` is available, and confirms the sample's `review.md` records a verdict for every deck check. `evals/cases.json` also lists trigger prompts and the correction-replay procedure, which are run by hand.
+
 ## Limitations
 
 - Structural checks cannot judge clarity, motivation, or fairness of exercises; those rest on the audits in `references/quality-review.md`, done by the same model that wrote the lesson unless you review them yourself.
@@ -111,6 +154,7 @@ python3 ~/.copilot/skills/lesson-architect/scripts/check_lesson.py paper-lesson.
 - The checker does not verify facts: paper quotes and numbers, calculations, and melodies are checked in the correctness audit, not automatically. In all four samples the first draft passed the checker while the audits still found real errors.
 - Tutor mode is specified but not covered by automated evaluation.
 - Piano lessons describe notes in letter names and rhythm values; the skill does not generate staff notation images.
+- deck-architect: the PowerPoint converter supports a Markdown subset (`references/slides.md`), estimates text size from average glyph widths, and renders with substitute fonts when the template's fonts are not installed; the render checks catch overflow and overlap, not every typographic difference from PowerPoint. Persona and visual reviews are agent judgments.
 
 ## Provenance and license
 
