@@ -119,7 +119,7 @@
   ],
   "decks": [
     {
-      "id": "migration-quota-v2",
+      "id": "compare-quota-v2",
       "prompt": "Make a 20-minute PowerPoint deck for the gateway engineers presenting quota service v2. It builds on our tbucket rate-limit library; the fit-gap doc is source-fit-gap.md. They know rate limiting but not tbucket, and SRE has to decide what happens when a tenant has no rule.",
       "dir": "examples/deck-quota-v2",
       "deck": "deck.md",
@@ -159,14 +159,46 @@
       "id": "derivation-framing",
       "path": "evals/deck-fixtures/bad-derivation.md",
       "args": [
-        "--purpose",
-        "migrate"
+        "--recipe",
+        "compare"
       ],
       "must_fail": [
-        "Migration framing"
+        "Target-first framing"
       ],
       "must_warn": [
-        "Migration wording"
+        "Target-first wording"
+      ]
+    },
+    {
+      "id": "board-too-long",
+      "path": "evals/deck-fixtures/bad-board.md",
+      "args": [
+        "--recipe",
+        "board"
+      ],
+      "must_fail": [
+        "Board: at most 6 slides",
+        "Board: few bullets",
+        "Board: short bullets",
+        "Board: small tables"
+      ],
+      "must_warn": [
+        "Board: no paragraphs"
+      ]
+    },
+    {
+      "id": "board-short",
+      "path": "evals/deck-fixtures/board-short.md",
+      "args": [
+        "--recipe",
+        "board"
+      ],
+      "must_pass": [
+        "Board: at most 6 slides",
+        "Board: few bullets",
+        "Board: short bullets",
+        "Board: small tables",
+        "Open points or decisions slide"
       ]
     },
     {

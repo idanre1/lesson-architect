@@ -2,14 +2,14 @@
 """Structural and voice checker for deck-architect decks (Marp Markdown).
 
 Checks slide structure, speaker notes, the slide budget, the blueprint's
-must-not-say list, migration framing, plain-voice lint, placeholders,
+must-not-say list, recipe rules (compare framing, board brevity), plain-voice lint, placeholders,
 Mermaid blocks and source drift. It does NOT judge whether the deck moves
 knowledge; see references/quality-review.md for the render, visual,
 persona and correctness passes.
 
 Usage:
   check_deck.py DECK.md [--blueprint DECK.blueprint.md] [--budget N]
-                [--purpose brief|migrate] [--forbid FILE]
+                [--recipe briefing|compare|board] [--forbid FILE]
 
 Exit code 0 when no check FAILs (warnings allowed), 1 otherwise, 2 on usage errors.
 """
@@ -47,12 +47,12 @@ MARKETING_RE = re.compile(
     re.I,
 )
 ID_RE = re.compile(r"\b(?!(?:SHA|UTF|AES|DDR\d?|LPDDR\d?|ISO|RFC|CRC|PCIE|GEN|USB|IPV|HTTP|TLS|ARM|RV)-)[A-Z]{1,5}-\d{1,4}\b")
-MIGRATION_FAIL_RE = re.compile(
+COMPARE_FAIL_RE = re.compile(
     r"\b(fork(s|ed|ing)?|clon(e|es|ed|ing)|copy[- ]?past(e|ed|ing)|copied (from|over)|not taken|"
     r"not reused|strip(ped|ping)? (out|down)|opt[- ](in|out))\b",
     re.I,
 )
-MIGRATION_WARN_RE = re.compile(
+COMPARE_WARN_RE = re.compile(
     r"\b(adapt(s|ed|ing|ation)?|reus(e|es|ed|ing)|port(s|ed|ing)? (from|of|over)|we take|"
     r"cheap(er|ly)?|small change|just glue|effort)\b",
     re.I,
@@ -63,7 +63,10 @@ PLACEHOLDER_RE = re.compile(
 PLACEHOLDER_WORDS_RE = re.compile(r"\b(TBD|TODO|lorem ipsum)\b|\{\{|\[insert", re.I)
 HTML_TAG_RE = re.compile(r"</?([a-zA-Z][\w-]*)([^>]*)>")
 ALLOWED_DIV = re.compile(r'^\s*(class="[\w\s-]*")?\s*$')
-OPEN_POINTS_TITLE = re.compile(r"\b(open|decision|decide|question|next step|asks?)\b", re.I)
+RECIPES = ("briefing", "compare", "board")
+BULLET_RE = re.compile(r"^\s*(?:[-*+]|\d+[.)])\s+(.*\S)")
+BOARD_MAX_SLIDES, BOARD_MAX_BULLETS, BOARD_MAX_WORDS, BOARD_MAX_TABLE = 6, 4, 8, (4, 3)
+OPEN_POINTS_TITLE = re.compile(r"\b(open|decisions?|decide|questions?|next steps?|asks?)\b", re.I)
 
 
 class Report:
@@ -204,8 +207,8 @@ def parse_blueprint(path: Path) -> dict:
     info: dict = {"text": text, "sources": [], "forbid": [], "titles": []}
     for m in re.finditer(r"^Source:\s*(\S+)(?:.*?sha256=([0-9a-f]+))?", text, re.M | re.I):
         info["sources"].append((m.group(1), m.group(2)))
-    m = re.search(r"^Purpose:\s*(\w+)", text, re.M | re.I)
-    info["purpose"] = m.group(1).lower() if m else None
+    m = re.search(r"^Recipe:\s*(\w+)", text, re.M | re.I)
+    info["recipe"] = m.group(1).lower() if m else None
     m = re.search(r"^Slide budget:\s*(\d+)", text, re.M | re.I)
     info["budget"] = int(m.group(1)) if m else None
     sec = re.search(r"^## Must not say\s*\n(.*?)(?=^## |\Z)", text, re.M | re.S)
@@ -250,6 +253,33 @@ def brief(items: list[str], n: int = 6) -> str:
     return "; ".join(items[:n]) + (f"; … ({len(items)} total)" if len(items) > n else "")
 
 
+def words(text: str) -> int:
+    return len(re.findall(r"[\w'./+-]+", re.sub(r"[*_`]", "", text)))
+
+
+def board_checks(rep: Report, slides: list[Slide], backup: list[Slide]) -> None:
+    """The board recipe: few slides, few short bullets, small tables (references/board.md)."""
+    rep.check(len(slides) <= BOARD_MAX_SLIDES, "Board: at most 6 slides",
+              f"{len(slides)} slides including title and backup")
+    many, long_b, prose, big = [], [], [], []
+    for s in slides:
+        lines = [l for l in s.prose.splitlines() if l.strip() and not l.lstrip().startswith(("#", "|", "<"))]
+        bullets = [m.group(1) for l in lines if (m := BULLET_RE.match(l))]
+        if len(bullets) > BOARD_MAX_BULLETS:
+            many.append(f"slide {s.number}: {len(bullets)} bullets")
+        long_b += [f"slide {s.number}: '{b[:40]}' ({words(b)} words)" for b in bullets if words(b) > BOARD_MAX_WORDS]
+        prose += [f"slide {s.number}: '{l.strip()[:40]}'" for l in lines
+                  if not BULLET_RE.match(l) and words(l) > 12 and s.role != "lead"]
+        for t in s.tables():
+            if len(t) - 1 > BOARD_MAX_TABLE[0] or max(len(r) for r in t) > BOARD_MAX_TABLE[1]:
+                big.append(f"slide {s.number}: {len(t) - 1} rows x {max(len(r) for r in t)} cols")
+    rep.check(not many, "Board: few bullets", f"more than {BOARD_MAX_BULLETS} on a slide: " + brief(many))
+    rep.check(not long_b, "Board: short bullets", f"over {BOARD_MAX_WORDS} words: " + brief(long_b))
+    rep.check(not big, "Board: small tables", "over 4 rows or 3 columns: " + brief(big))
+    rep.check(not prose, "Board: no paragraphs", "prose lines over 12 words: " + brief(prose), warn=True)
+    rep.check(not backup, "Board: no backup", f"{len(backup)} backup slides; move depth to the notes", warn=True)
+
+
 def check(deck: Path, args) -> Report:
     rep = Report()
     text = deck.read_text(encoding="utf-8")
@@ -257,7 +287,7 @@ def check(deck: Path, args) -> Report:
     slides = [Slide(i + 1, r) for i, r in enumerate(raws)]
     assign_roles(slides)
     bp = parse_blueprint(Path(args.blueprint)) if args.blueprint else None
-    purpose = args.purpose or (bp and bp["purpose"]) or "brief"
+    recipe = args.recipe or (bp and bp["recipe"]) or "briefing"
     budget = args.budget or (bp and bp["budget"])
     forbid = list(bp["forbid"]) if bp else []
     if args.forbid:
@@ -310,10 +340,12 @@ def check(deck: Path, args) -> Report:
     else:
         rep.check(False, "Must not say", "no must-not-say list (blueprint '## Must not say')", warn=True)
 
-    if purpose == "migrate":
-        rep.check(not (f := hits(MIGRATION_FAIL_RE, slides)), "Migration framing",
+    if recipe not in RECIPES:
+        rep.check(False, "Known recipe", f"'{recipe}' is not one of {', '.join(RECIPES)}")
+    if recipe == "compare":
+        rep.check(not (f := hits(COMPARE_FAIL_RE, slides)), "Target-first framing",
                   "derivation or opt-in/opt-out wording: " + brief(f))
-        rep.check(not (f := hits(MIGRATION_WARN_RE, slides, prose_only=True)), "Migration wording",
+        rep.check(not (f := hits(COMPARE_WARN_RE, slides, prose_only=True)), "Target-first wording",
                   "check these read as the target's own design, not edits to the base: " + brief(f), warn=True)
 
     rep.check(not (f := hits(EMOJI_RE, slides)), "Voice: no emoji", brief(f))
@@ -362,8 +394,10 @@ def check(deck: Path, args) -> Report:
                 big.append(f"slide {s.number}: {rows} rows x {cols} cols")
     rep.check(not big, "Tables fit a room", brief(big), warn=True)
 
+    if recipe == "board":
+        board_checks(rep, slides, backup)
     claims = [str(s.number) for s in content if not s.has_object and not OPEN_POINTS_TITLE.search(s.title)]
-    rep.check(not claims, "Main slides carry a table, format, diagram or code",
+    rep.check(recipe == "board" or not claims, "Main slides carry a table, format, diagram or code",
               "slides that may only claim (move to notes, back them with a table, or cut): " + ", ".join(claims), warn=True)
     rep.check(any(OPEN_POINTS_TITLE.search(s.title) for s in content), "Open points or decisions slide",
               "no main slide about open points, decisions or next steps", warn=True)
@@ -389,7 +423,7 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("deck")
     ap.add_argument("--blueprint")
     ap.add_argument("--budget", type=int)
-    ap.add_argument("--purpose", choices=["brief", "migrate"])
+    ap.add_argument("--recipe", choices=RECIPES)
     ap.add_argument("--forbid", help="extra must-not-say list, one item per line")
     args = ap.parse_args(argv)
     deck = Path(args.deck)

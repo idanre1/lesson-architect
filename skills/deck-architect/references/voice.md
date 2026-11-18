@@ -18,7 +18,7 @@ Write the way a senior engineer writes for colleagues. That applies to the slide
 Each deck has a list in its blueprint under `## Must not say`. It collects terms and phrasings that must not appear anywhere in the deck, including the speaker notes. Typical sources:
 
 - the user's direct instructions ("no cost talk", "don't call it a fork", "no PRIV");
-- the framing rules of the mode (migration: no derivation words, no left-out lists);
+- the framing rules of the recipe (compare: no derivation words, no left-out lists; board: no internal names);
 - confidentiality (code names, customer names, internal IDs);
 - facts that are wrong in this context (a term the source uses differently).
 

@@ -15,7 +15,8 @@ It checks:
 - speaker notes on every main slide;
 - the main slide count against `Slide budget:`, and the main slide titles against the blueprint;
 - the blueprint's must-not-say list, in slides and notes;
-- for migration decks, the derivation and left-out phrasing;
+- for compare decks, the derivation and left-out phrasing;
+- for board decks, the slide count, bullets per slide, words per bullet and table size;
 - voice: emoji, symbols, marketing words, bold chains and ID-like tokens;
 - placeholders, unknown raw HTML and Mermaid block types;
 - table size;

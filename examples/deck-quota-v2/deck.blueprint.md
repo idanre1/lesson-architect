@@ -3,7 +3,7 @@
 Working notes for the deck. The audience never sees this file. Edit it in place, so the user can diff changes.
 
 Source: source-fit-gap.md sha256=24f6fcc2e11fbbbe
-Purpose: migrate
+Recipe: compare
 Reviews: blueprint, then draft
 Slide budget: 9
 

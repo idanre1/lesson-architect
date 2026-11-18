@@ -1,6 +1,6 @@
-# Migration mode: a new design shown through an old one
+# Compare recipe: a new design, table by table against a known one
 
-Use this mode when the talk presents a new design (the **target**) to people who will build or review it, and an existing design the presenter knows well (the **base**) supplies many of its features. The point is to move knowledge fast. Once the room knows which base feature each target feature builds on, they can reuse what they know about the base.
+Use this recipe when the talk presents a new design (the **target**) to people who will build or review it, and an existing design the presenter knows well (the **base**) supplies many of its features. The point is to move knowledge fast, in detail. Once the room knows which base feature each target feature builds on, they can reuse what they know about the base. The deck is a set of comparison tables: features, terms, formats and behaviour, each target item next to its base counterpart.
 
 ## 1. Framing: start from the target
 
@@ -16,7 +16,7 @@ A feature with no base counterpart says "None" in the base column and appears in
 
 The user may describe the approach in their own words, for example "opt-in, not opt-out" or "reuse the old block". Those words are for you, not for the deck. Unless the user asks for them, keep such framing words out of the slides.
 
-## 2. The slides this mode needs
+## 2. The slides this recipe needs
 
 On top of the briefing structure in `briefing.md`:
 
@@ -32,7 +32,7 @@ Choose the input route in this order:
 
 1. **A fit-gap or mapping document** (for example the output of a module-migration analysis, or any document that maps target requirements to base features). This is the preferred input. Use its terms table, level map, feature-to-base map, formats and open items. Don't redo the analysis. When the document and the specs disagree, treat the document as authoritative and note the disagreement in the blueprint.
 2. **The two specifications and no mapping.** Do a light analysis. Go through the target requirements one at a time. For each one, find the base feature that provides the mechanism, or record "none". Note what is new. Keep the result as a table in the blueprint's working notes, not as slides, and mark it unverified. If there are more than about 20 requirements, or the mapping matters for a decision, tell the user that a proper fit-gap analysis should come first.
-3. **Only a description in the request.** Ask for the documents. A migration deck built from memory states things about the base that nobody has checked.
+3. **Only a description in the request.** Ask for the documents. A compare deck built from memory states things about the base that nobody has checked.
 
 Record every source with its hash in the blueprint (see `quality-review.md`, drift).
 

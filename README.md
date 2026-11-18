@@ -31,7 +31,7 @@ skills/lesson-architect/          ← the skill (this folder is what gets instal
 └── scripts/check_lesson.py       ← structural checker (stdlib; optional nbformat/nbclient)
 skills/deck-architect/            ← sibling skill: technical decks (Marp + PowerPoint)
 ├── SKILL.md
-├── references/                   ← briefing, migration, slides, voice, quality-review, tooling
+├── references/                   ← briefing, compare, board, slides, voice, quality-review, tooling
 ├── assets/                       ← deck blueprint template, Marp deck template
 └── scripts/
     ├── check_deck.py             ← structure, voice, must-not-say, drift (stdlib)
@@ -119,7 +119,7 @@ python3 ~/.copilot/skills/lesson-architect/scripts/check_lesson.py paper-lesson.
 
 ## deck-architect
 
-Builds technical presentations for expert engineering audiences: design briefings and design reviews (**brief**), and talks that present a new design through the features of an existing one (**migrate**, ideally from a fit-gap or mapping document). The deck source is Marp Markdown with speaker notes; the PowerPoint is regenerated from it, optionally in a corporate `.potx` template.
+Builds technical presentations from one of three recipes: **briefing** (experts meet a design they don't know), **compare** (a new design shown table by table against an existing one, ideally from a fit-gap or mapping document), and **board** (a proposal to leadership in at most 6 slides of short bullets). The deck source is Marp Markdown with speaker notes; the PowerPoint is regenerated from it, optionally in a corporate `.potx` template.
 
 Workflow: **brief → blueprint → review 1 → first draft → review 2 → qualification passes → delivery**. The skill stops for the user after the blueprint and again after the first draft. The qualification passes (structural and voice check, render checks, a visual subagent, persona subagents, a correctness audit) run only on the approved draft. Every user correction becomes a rule in the blueprint (`## Must not say`, `## How the deck should read`), which the checker enforces.
 
@@ -136,6 +136,8 @@ bash ~/.copilot/skills/deck-architect/scripts/setup_tools.sh   # optional: Marp,
 /deck-architect A 20-minute design review of our new compaction scheduler for the storage team. Source: docs/compaction.md. PowerPoint with templates/corp.potx.
 
 /deck-architect Present the v2 DMA engine to the driver team through the features of the v1 engine they know. The fit-gap is docs/dma-fitgap.md.
+
+/deck-architect A board deck, at most 6 slides, proposing how we build the v2 DMA engine. Don't name the v1 engine.
 ```
 
 ```bash
@@ -143,11 +145,11 @@ python3 ~/.copilot/skills/deck-architect/scripts/check_deck.py deck.md --bluepri
 uv run --with python-pptx --with pymupdf --with pillow python ~/.copilot/skills/deck-architect/scripts/build_deck.py deck.md --template corp.potx --html
 ```
 
-| Sample | Purpose | Folder |
+| Sample | Recipe | Folder |
 |---|---|---|
-| Quota service v2, built on a token-bucket library (synthetic) | migrate | [examples/deck-quota-v2](examples/deck-quota-v2) |
+| Quota service v2, built on a token-bucket library (synthetic) | compare | [examples/deck-quota-v2](examples/deck-quota-v2) |
 
-The evaluation runner's **Part C** runs `check_deck.py` on the sample deck and on nine defective deck fixtures (marketing and claim-only slides, leaked names and IDs, derivation framing, missing notes and over budget, unfilled template, broken Mermaid, stale source, text below 12 pt, box art that stays code text), builds a fixture whose ASCII chain and timeline must become native objects, builds the sample when `python-pptx` is available, and confirms the sample's `review.md` records a verdict for every deck check. `evals/cases.json` also lists trigger prompts and the correction-replay procedure, which are run by hand.
+The evaluation runner's **Part C** runs `check_deck.py` on the sample deck and on ten defective deck fixtures (marketing and claim-only slides, leaked names and IDs, derivation framing, an over-long board deck, missing notes and over budget, unfilled template, broken Mermaid, stale source, text below 12 pt, box art that stays code text), checks that a short board deck passes, builds a fixture whose ASCII chain and timeline must become native objects, builds the sample when `python-pptx` is available, and confirms the sample's `review.md` records a verdict for every deck check. `evals/cases.json` also lists trigger prompts and the correction-replay procedure, which are run by hand.
 
 ## Limitations
 

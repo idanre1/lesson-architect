@@ -45,7 +45,7 @@ A common failure is to swap these by accident, so that claim slides end up in ma
 
 1. Title slide. Notes hold what the presenter says first: who they are in this context, the scope, and the main open point.
 2. The thing they don't know, in one diagram plus one table (structure, levels, names). Explain names once, here.
-3. The map from what they know to what they don't. In migration mode this is the feature table (see `migration.md`).
+3. The map from what they know to what they don't. In the compare recipe this is the feature table (see `compare.md`).
 4. Formats, one per slide, each next to its counterpart.
 5. The running example through the formats.
 6. Flows and ordering: updates, commits, error paths.

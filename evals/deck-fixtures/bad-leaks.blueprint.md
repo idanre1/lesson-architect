@@ -1,6 +1,6 @@
 # Blueprint: leaks fixture
 
-Purpose: brief
+Recipe: briefing
 Slide budget: 4
 
 ## Must not say

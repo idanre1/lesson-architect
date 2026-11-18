@@ -3,13 +3,13 @@
 Working notes for the deck. The audience never sees this file. Edit it in place, so the user can diff changes.
 
 Source: <path> sha256=<first 16 hex chars>
-Purpose: <brief | migrate>
+Recipe: <briefing | compare | board>
 Reviews: <blueprint, then draft | skipped at the user's explicit request>
 Slide budget: <number of main slides>
 
 ## How the deck should read
 
-<3-8 bullets: the framing, what the deck does and does not do, and the rules the user gave. In migration mode: target-first, base described by features, nothing about how the target was derived.>
+<3-8 bullets: the framing, what the deck does and does not do, and the rules the user gave. Compare: target-first, base described by features, nothing about how the target was derived. Board: the one decision asked, and no internal names.>
 
 ## Must not say
 

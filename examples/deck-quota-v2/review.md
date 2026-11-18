@@ -1,6 +1,6 @@
-# Review: Quota service v2 (synthetic migration deck)
+# Review: Quota service v2 (synthetic compare deck)
 
-Deck: `deck.md` · Blueprint: `deck.blueprint.md` · Source: `source-fit-gap.md` · Purpose: migrate · Room: gateway engineers, the ingest team (tbucket users), SRE.
+Deck: `deck.md` · Blueprint: `deck.blueprint.md` · Source: `source-fit-gap.md` · Recipe: compare · Room: gateway engineers, the ingest team (tbucket users), SRE.
 
 The example skips the two user reviews: it was built for the repository, not for a presenter, and the reviews below stand in for them. A real run stops after the blueprint and again after the first draft.
 
@@ -11,7 +11,7 @@ The example skips the two user reviews: it was built for the repository, not for
 | Every leave-with point is carried by a main slide | PASS | The blueprint's leave-with table maps points 1-5 to slides 3, 2/4, 5, 6/7/8 and 9. The persona review answered "yes" or "partly" for each point; the partly answers were term gaps, fixed (see below). |
 | Each main slide shows something the room can check | PASS | Every main slide carries a table, a format or a diagram; `check_deck.py` passes "Main slides carry a table, format, diagram or code". The persona review flagged three unsupported claims ("no drift", "everything else behaves as in tbucket", the over-admit as "one share"); all three were removed or quantified. |
 | Terms are explained before they are used | PASS | After revision: fill time defined on slide 2; "short of the cost" and "has cost" on slides 3 and 6; share and generation on slide 4; units on slide 7 are tokens per second. First draft: PARTIAL (eight terms used before they were explained). |
-| Target-first framing holds | PASS | The deck is organised by v2 feature; tbucket appears only as the column a feature builds on; no derivation, effort or left-out-parts wording (`Migration framing` and `Migration wording` pass; the persona review found none). |
+| Target-first framing holds | PASS | The deck is organised by v2 feature; tbucket appears only as the column a feature builds on; no derivation, effort or left-out-parts wording (`Target-first framing` and `Target-first wording` pass; the persona review found none). |
 | Numbers and formats checked against the source | PASS | `check_numbers.py` recomputes the running example, the one-take-per-bucket comparison, the reload figure (3.2 vs 4.0), the node-join over-admit (6.4 tokens), the overflow (53 and 13 days) and the 24 MB figure. Formats checked against section 4 of the source. First draft: FAIL (the reload and over-admit figures were stated loosely, and the slide 9 decider did not match the source). |
 | Renders cleanly | PASS | `build_deck.py --html --marp-png`: no FAIL; one WARN (Calibri not installed, render uses DejaVu Sans). Visual subagent: first draft had an unreadable flowchart (6 pt labels); after two revisions the diagram check reports labels at 12 pt or above. Third visual pass: one defect, a narrow last column in the Marp table on slide 9, fixed by shortening the header and cells. |
 | Audience personas can follow it | PASS | Two cold reads (a gateway engineer new to tbucket, the SRE deciding fail-open). The second pass found 8 of 10 fixes resolved and two gaps (chart vs text on slide 6, the deny path on slide 9), both then fixed. |

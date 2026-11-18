@@ -33,7 +33,7 @@ paginate: true
 
 ---
 
-# Decisions
+# Summary
 
 | Point | Owner |
 |---|---|

@@ -1,6 +1,6 @@
 ---
 name: deck-architect
-description: Plans and builds technical presentations for expert engineering audiences, as Marp Markdown decks with speaker notes and editable PowerPoint (optionally in a corporate .potx template). Covers design briefings and design reviews, and migration talks that present a new design through the features of an existing one, using a fit-gap or mapping document if one is given. Works in two user reviews (blueprint, then a first draft), and only after the draft is approved checks the deck structurally, renders it, and reviews it visually and through audience personas. Use when the user asks for slides, a deck, a presentation, a PowerPoint, or a design-review or knowledge-transfer talk for engineers. Not for student lessons or tutoring (use lesson-architect) and not for producing the fit-gap analysis itself.
+description: Plans and builds technical presentations for engineering audiences and their leadership, as Marp Markdown decks with speaker notes and editable PowerPoint (optionally in a corporate .potx template). Three recipes: briefing (a design the room doesn't know), compare (a new design table by table against an existing one, from a fit-gap or mapping document if given), and board (a proposal to leadership in at most 6 slides of short bullets). Works in two user reviews (blueprint, then a first draft), and only after the draft is approved checks the deck structurally, renders it, and reviews it visually and through audience personas. Use when the user asks for slides, a deck, a presentation, a PowerPoint, a design-review or knowledge-transfer talk for engineers, or a short proposal deck for a board or leadership. Not for student lessons or tutoring (use lesson-architect) and not for producing the fit-gap analysis itself.
 license: Apache-2.0
 ---
 
@@ -8,10 +8,17 @@ license: Apache-2.0
 
 Build a deck that moves specific knowledge to experts and gets decisions. Slide count, polish and confident claims do not make a good deck. A good deck gives the room the tables, formats, comparisons and open points they need, in an order they can follow.
 
-## Choose the purpose
+## Choose the recipe
 
-- **Brief (default):** experts get a design or system they don't know yet. Read [references/briefing.md](references/briefing.md).
-- **Migrate:** a new design (the target) is presented through the features of an existing one (the base) that the room or the presenter knows. Read [references/briefing.md](references/briefing.md) and [references/migration.md](references/migration.md).
+A recipe fixes who the deck is for, how deep it goes and what the checker enforces. Pick one from the request, record it in the blueprint as `Recipe: <name>`, and ask only if two recipes fit equally well.
+
+| Recipe | Use it for | Shape | Read |
+|---|---|---|---|
+| `briefing` (default) | Experts meet a design or system they don't know yet | About 2 min per slide; tables, formats, a running example, open points | [briefing.md](references/briefing.md) |
+| `compare` | A new design (the target) shown in detail next to an existing one (the base) the room can learn fast | Briefing shape, built on comparison tables: features, terms, formats, behaviour | [briefing.md](references/briefing.md), [compare.md](references/compare.md) |
+| `board` | Leadership is asked to back an approach | At most 6 slides; few, short bullets; one diagram; no formats or internal names | [board.md](references/board.md) |
+
+The same source can feed more than one recipe, for example a compare deck for the engineers and a board deck for leadership. Each deck has its own blueprint.
 
 Always read [references/slides.md](references/slides.md) and [references/voice.md](references/voice.md) before writing slides.
 
@@ -19,7 +26,7 @@ Always read [references/slides.md](references/slides.md) and [references/voice.m
 
 ### 1. Brief
 
-- Read every source in full before planning. For migration mode, prefer a fit-gap or mapping document as the input (see `migration.md`, Inputs).
+- Read every source in full before planning. For the compare recipe, prefer a fit-gap or mapping document as the input (see `compare.md`, Inputs).
 - Pin down:
   - the audience groups (what each knows, lacks, leaves with, and what is asked of them);
   - the minutes, and from them the slide budget (about 2 minutes per main slide);
@@ -31,7 +38,7 @@ Always read [references/slides.md](references/slides.md) and [references/voice.m
 
 ### 2. Blueprint, then review 1
 
-Fill [assets/deck-blueprint-template.md](assets/deck-blueprint-template.md) and save it as `<deck>.blueprint.md` beside the deck. For each slide, give its main object (table, format, diagram), its notes, and why it is main. Apply the main-or-backup test from `briefing.md` to every slide.
+Fill [assets/deck-blueprint-template.md](assets/deck-blueprint-template.md) and save it as `<deck>.blueprint.md` beside the deck. For each slide, give its main object (table, format, diagram), its notes, and why it is main. Apply the main-or-backup test from `briefing.md` to every slide. In the board recipe, write out each slide's bullets word for word instead.
 
 **Stop and ask the user to review the blueprint.** The user may stage the file and diff your next version, so always edit the blueprint in place. Never rewrite it into a new file.
 
