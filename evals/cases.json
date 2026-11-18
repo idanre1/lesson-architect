@@ -202,6 +202,17 @@
       ]
     },
     {
+      "id": "board-bullet-exception",
+      "path": "evals/deck-fixtures/board-exception.md",
+      "args": [
+        "--blueprint",
+        "board-exception.blueprint.md"
+      ],
+      "must_pass": [
+        "Board: few bullets"
+      ]
+    },
+    {
       "id": "no-notes-over-budget",
       "path": "evals/deck-fixtures/bad-no-notes.md",
       "args": [

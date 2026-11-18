@@ -5,7 +5,7 @@ Use this recipe when the presenter asks a board, a steering group or senior lead
 ## 1. The rules
 
 - **At most 6 slides, including the title.** No agenda, no backup, no appendix. Depth goes in the speaker notes.
-- **Few bullets.** At most 4 on a slide, and fewer is better. A slide can also be one diagram, or one small table with no bullets.
+- **Few bullets.** At most 4 on a slide, and fewer is better. A slide can also be one diagram, or one small table with no bullets. When the user allows more on one slide, record it in the blueprint under `## Exceptions` as `- Slide 5: up to 8 bullets -- <reason>`, and the checker allows it on that slide only.
 - **Few words per bullet.** Aim for 3 to 6 words. A bullet is a label the presenter talks to, not a sentence to read out. The checker fails a bullet over 8 words.
 - **No paragraphs on slides.** One short line under a diagram is the most.
 - **Small tables only:** at most 4 rows and 3 columns.
@@ -37,4 +37,4 @@ Adjust the titles to the topic. Keep the order: what is needed, the idea, why it
 
 ## 4. What the checks do
 
-`check_deck.py --recipe board` (or `Recipe: board` in the blueprint) fails when the deck has more than 6 slides, more than 4 bullets on a slide, a bullet over 8 words, or a table over 4 rows or 3 columns. It warns on backup slides and on prose lines over 12 words. It does not ask for a table on every slide.
+`check_deck.py --recipe board` (or `Recipe: board` in the blueprint) fails when the deck has more than 6 slides, more than 4 bullets on a slide (or more than an exception allows), a bullet over 8 words, or a table over 4 rows or 3 columns. It warns on backup slides and on prose lines over 12 words. It does not ask for a table on every slide.

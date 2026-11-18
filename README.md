@@ -149,7 +149,7 @@ uv run --with python-pptx --with pymupdf --with pillow python ~/.copilot/skills/
 |---|---|---|
 | Quota service v2, built on a token-bucket library (synthetic) | compare | [examples/deck-quota-v2](examples/deck-quota-v2) |
 
-The evaluation runner's **Part C** runs `check_deck.py` on the sample deck and on ten defective deck fixtures (marketing and claim-only slides, leaked names and IDs, derivation framing, an over-long board deck, missing notes and over budget, unfilled template, broken Mermaid, stale source, text below 12 pt, box art that stays code text), checks that a short board deck passes, builds a fixture whose ASCII chain and timeline must become native objects, builds the sample when `python-pptx` is available, and confirms the sample's `review.md` records a verdict for every deck check. `evals/cases.json` also lists trigger prompts and the correction-replay procedure, which are run by hand.
+The evaluation runner's **Part C** runs `check_deck.py` on the sample deck and on ten defective deck fixtures (marketing and claim-only slides, leaked names and IDs, derivation framing, an over-long board deck, missing notes and over budget, unfilled template, broken Mermaid, stale source, text below 12 pt, box art that stays code text), checks that a short board deck passes (and one with a per-slide bullet exception), builds a fixture whose ASCII chain and timeline must become native objects, builds the sample when `python-pptx` is available, and confirms the sample's `review.md` records a verdict for every deck check. `evals/cases.json` also lists trigger prompts and the correction-replay procedure, which are run by hand.
 
 ## Limitations
 

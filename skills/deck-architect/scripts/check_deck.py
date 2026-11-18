@@ -204,7 +204,7 @@ def term_regex(item: str) -> re.Pattern | None:
 
 def parse_blueprint(path: Path) -> dict:
     text = path.read_text(encoding="utf-8")
-    info: dict = {"text": text, "sources": [], "forbid": [], "titles": []}
+    info: dict = {"text": text, "sources": [], "forbid": [], "titles": [], "bullets": {}}
     for m in re.finditer(r"^Source:\s*(\S+)(?:.*?sha256=([0-9a-f]+))?", text, re.M | re.I):
         info["sources"].append((m.group(1), m.group(2)))
     m = re.search(r"^Recipe:\s*(\w+)", text, re.M | re.I)
@@ -219,6 +219,10 @@ def parse_blueprint(path: Path) -> dict:
                 item = re.split(r"\s+--\s+", lm.group(1), maxsplit=1)[0].strip().strip("`")
                 if item and not item.startswith("<"):
                     info["forbid"].append(item)
+    sec = re.search(r"^## Exceptions\s*\n(.*?)(?=^## |\Z)", text, re.M | re.S)
+    if sec:
+        for n, k in re.findall(r"^\s*[-*]\s+Slide\s+(\d+):\s*up to\s+(\d+)\s+bullets", sec.group(1), re.M | re.I):
+            info["bullets"][int(n)] = int(k)
     sec = re.search(r"^## Slides\s*\n(.*?)(?=^## |\Z)", text, re.M | re.S)
     if sec:
         main = re.split(r"^###\s+Backup", sec.group(1), flags=re.M)[0]
@@ -257,7 +261,7 @@ def words(text: str) -> int:
     return len(re.findall(r"[\w'./+-]+", re.sub(r"[*_`]", "", text)))
 
 
-def board_checks(rep: Report, slides: list[Slide], backup: list[Slide]) -> None:
+def board_checks(rep: Report, slides: list[Slide], backup: list[Slide], allowed: dict[int, int]) -> None:
     """The board recipe: few slides, few short bullets, small tables (references/board.md)."""
     rep.check(len(slides) <= BOARD_MAX_SLIDES, "Board: at most 6 slides",
               f"{len(slides)} slides including title and backup")
@@ -265,7 +269,7 @@ def board_checks(rep: Report, slides: list[Slide], backup: list[Slide]) -> None:
     for s in slides:
         lines = [l for l in s.prose.splitlines() if l.strip() and not l.lstrip().startswith(("#", "|", "<"))]
         bullets = [m.group(1) for l in lines if (m := BULLET_RE.match(l))]
-        if len(bullets) > BOARD_MAX_BULLETS:
+        if len(bullets) > allowed.get(s.number, BOARD_MAX_BULLETS):
             many.append(f"slide {s.number}: {len(bullets)} bullets")
         long_b += [f"slide {s.number}: '{b[:40]}' ({words(b)} words)" for b in bullets if words(b) > BOARD_MAX_WORDS]
         prose += [f"slide {s.number}: '{l.strip()[:40]}'" for l in lines
@@ -395,7 +399,7 @@ def check(deck: Path, args) -> Report:
     rep.check(not big, "Tables fit a room", brief(big), warn=True)
 
     if recipe == "board":
-        board_checks(rep, slides, backup)
+        board_checks(rep, slides, backup, bp["bullets"] if bp else {})
     claims = [str(s.number) for s in content if not s.has_object and not OPEN_POINTS_TITLE.search(s.title)]
     rep.check(recipe == "board" or not claims, "Main slides carry a table, format, diagram or code",
               "slides that may only claim (move to notes, back them with a table, or cut): " + ", ".join(claims), warn=True)
