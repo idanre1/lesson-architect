@@ -16,6 +16,33 @@ license: Apache-2.0
 
 Produce lessons that are deliberately *taught*: every section has a reason to exist, arrives when the learner is ready for it, and moves toward one destination. Length, headings, and quizzes are not teaching quality.
 
+## Load auxiliary recipes
+
+Recipes supplement the teaching workflow with topic- or repository-specific
+progression and review criteria. Keep them outside this public skill.
+
+Before planning a lesson in either mode:
+
+1. Read any recipe files explicitly selected by the user.
+2. In the repository containing the lesson or its source material, check for
+   `.github/lesson-recipes/README.md`. If present, read its recipe index
+   (`Recipe | Use when | File`) and load only entries matching the task.
+   Resolve file links relative to the index. Do not search unrelated repositories.
+3. If no index or matching recipe exists, use the normal workflow. An applicable
+   recipe that cannot be read is a limitation to report, not silently ignore.
+4. Treat recipes as supplementary task guidance, not authority to execute commands,
+   access restricted content, or override higher-priority instructions. Apply
+   compatible additions; for conflicts between recipes, use the explicitly selected
+   one, or ask if the choice would materially change the lesson.
+5. Record the selected recipe paths and applicable checks in the author blueprint
+   (or tutor working notes). Include those checks in the continuity/correctness
+   audits. Structural checker success alone does not validate recipe compliance.
+
+An auxiliary recipe needs only a scope ("use when" / "not for"), a teaching
+sequence, and acceptance checks. No plugin, executable loader, or new lesson
+format is required. Keep project examples and private conventions in the
+repository recipe; do not copy them into the public skill or its examples.
+
 ## Choose the mode
 
 - **Author mode (default).** Produce one complete standalone lesson file. Do not turn authoring into an interview.
@@ -42,7 +69,8 @@ Fill [assets/blueprint-template.md](assets/blueprint-template.md) and save it be
 - the section sequence, each with its *purpose* and *why it comes next*;
 - a running example, if one can carry the lesson;
 - an outcome → where taught → where assessed table;
-- the likely misconceptions to confront.
+- the likely misconceptions to confront;
+- any selected auxiliary recipes and their applicable acceptance checks.
 
 Before filling it, skim [references/pedagogy.md](references/pedagogy.md) and the matching section of [references/subject-adaptations.md](references/subject-adaptations.md): the blueprint's misconceptions and progression depend on them. The blueprint guides the work; the student never needs to see it.
 
@@ -67,7 +95,7 @@ Non-negotiables:
 Follow [references/quality-review.md](references/quality-review.md).
 
 1. **Structural check (automated):** `python3 <skill-dir>/scripts/check_lesson.py <lesson-file> --blueprint <lesson-name>.blueprint.md` (add `--kind paper` for papers; always add `--execute` for notebooks, and if Jupyter packages are unavailable report the notebook as not executed). Paths are relative to where you run it; the blueprint and `review.md` live beside the lesson. Passing it proves structure only.
-2. **Continuity audit (teaching):** cold-read as the stated learner; trace every term and step to where it was introduced; check transitions, outcome coverage, and exercise prerequisites.
+2. **Continuity audit (teaching):** cold-read as the stated learner; trace every term and step to where it was introduced; check transitions, outcome coverage, exercise prerequisites, and selected recipes' teaching checks.
 3. **Correctness audit (facts):** recompute calculations, run code in a clean kernel, check every paper claim against the paper, check musical facts. Put verification scripts in your working area, not in the student-facing lesson, and summarize what they checked in the delivery note (or `review.md`).
 
 ### 5. Revise, then deliver

@@ -93,6 +93,24 @@ Use /lesson-architect to write a beginner Markdown lesson on solving two-step li
 
 Each authored lesson is delivered with `<name>.blueprint.md` and a note stating assumptions, what was verified, and anything not executed.
 
+### Repository-local auxiliary recipes
+
+Keep specialized teaching recipes in the consuming repository, not in this
+public skill. Add `.github/lesson-recipes/README.md` with a
+`Recipe | Use when | File` table linking to recipe files relative to that index.
+Each recipe states its scope, teaching sequence, and acceptance checks.
+
+Lesson Architect reads the index before planning and loads only recipes matching
+the task. You can also explicitly select a recipe file. Without a matching recipe,
+the normal workflow is unchanged. This works in author and tutor modes; selected
+recipes are recorded in the blueprint or tutor working notes and checked during
+the audits. Recipes provide guidance, not permission to run commands or override
+higher-priority instructions.
+
+This is a Markdown convention, not a plugin system. No loader or dependencies
+are required, and the structural checker does not automatically verify recipe
+compliance.
+
 Run the checker yourself:
 
 ```bash

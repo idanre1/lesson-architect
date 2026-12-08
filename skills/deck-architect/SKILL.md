@@ -1,6 +1,6 @@
 ---
 name: deck-architect
-description: Plans and builds technical presentations for engineering audiences and their leadership, as Marp Markdown decks with speaker notes and editable PowerPoint (optionally in a corporate .potx template). Three recipes: briefing (a design the room doesn't know), compare (a new design table by table against an existing one, from a fit-gap or mapping document if given), and board (a proposal to leadership in at most 6 slides of short bullets). Works in two user reviews (blueprint, then a first draft), and only after the draft is approved checks the deck structurally, renders it, and reviews it visually and through audience personas. Use when the user asks for slides, a deck, a presentation, a PowerPoint, a design-review or knowledge-transfer talk for engineers, or a short proposal deck for a board or leadership. Not for student lessons or tutoring (use lesson-architect) and not for producing the fit-gap analysis itself.
+description: Plans and builds technical presentations for engineering audiences and their leadership, as Marp Markdown decks with speaker notes and editable PowerPoint (optionally in a corporate .potx template). Four recipes: briefing (a design the room doesn't know), compare (a new design table by table against an existing one, from a fit-gap or mapping document if given), board (a proposal to leadership in at most 6 slides of short bullets), and memo (a one- or two-page architecture memo for one module, in a Word memo template). Works in two user reviews (blueprint, then a first draft), and only after the draft is approved checks the deck structurally, renders it, and reviews it visually and through audience personas. Use when the user asks for slides, a deck, a presentation, a PowerPoint, a design-review or knowledge-transfer talk for engineers, a short proposal deck for a board or leadership, or a short architecture memo for a module. Not for student lessons or tutoring (use lesson-architect) and not for producing the fit-gap analysis itself.
 license: Apache-2.0
 ---
 
@@ -17,6 +17,7 @@ A recipe fixes who the deck is for, how deep it goes and what the checker enforc
 | `briefing` (default) | Experts meet a design or system they don't know yet | About 2 min per slide; tables, formats, a running example, open points | [briefing.md](references/briefing.md) |
 | `compare` | A new design (the target) shown in detail next to an existing one (the base) the room can learn fast | Briefing shape, built on comparison tables: features, terms, formats, behaviour | [briefing.md](references/briefing.md), [compare.md](references/compare.md) |
 | `board` | Leadership is asked to back an approach | At most 6 slides; few, short bullets; one diagram; no formats or internal names | [board.md](references/board.md) |
+| `memo` | Engineers need one module's architecture before design starts | A Word memo of one or two pages from the team template; plain bullets, one heading level, open points last | [memo.md](references/memo.md) |
 
 The same source can feed more than one recipe, for example a compare deck for the engineers and a board deck for leadership. Each deck has its own blueprint.
 
