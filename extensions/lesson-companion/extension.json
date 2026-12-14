@@ -1,0 +1,59 @@
+{
+	"version": 1,
+	"initialization": "module",
+	"canvases": [
+		{
+			"id": "lesson-architect-companion",
+			"displayName": "Lesson Companion",
+			"description": "Shows a lesson's interactive companion page (sliders and charts from a *.companion.html file) and remembers the learner's settings.",
+			"inputSchema": {
+				"type": "object",
+				"properties": {
+					"path": {
+						"type": "string",
+						"description": "Absolute path to the lesson's companion file; must end with .companion.html and be at most 2 MiB.",
+						"pattern": "\\.companion\\.html$"
+					}
+				},
+				"required": ["path"],
+				"additionalProperties": false
+			},
+			"actions": [
+				{
+					"name": "focus_panel",
+					"description": "Scrolls the open companion page to a panel (the id of a <section class=\"la-panel\">), highlights it and announces it.",
+					"inputSchema": {
+						"type": "object",
+						"properties": {
+							"panel": {
+								"type": "string",
+								"description": "Panel id, as in the companion file.",
+								"pattern": "^[A-Za-z][\\w-]{0,63}$"
+							}
+						},
+						"required": ["panel"],
+						"additionalProperties": false
+					}
+				},
+				{
+					"name": "get_state",
+					"description": "Returns the learner's saved control values for this companion file: {path, updatedAt, panels: {panel: {key: value}}}.",
+					"inputSchema": {
+						"type": "object",
+						"properties": {},
+						"additionalProperties": false
+					}
+				},
+				{
+					"name": "reload",
+					"description": "Reloads the open companion page so it re-reads the companion file after an edit.",
+					"inputSchema": {
+						"type": "object",
+						"properties": {},
+						"additionalProperties": false
+					}
+				}
+			]
+		}
+	]
+}

@@ -35,7 +35,7 @@ It reads invisible HTML-comment markers. Keep them in the lesson; they do not re
 | `<!-- la:paper-claim -->`, `<!-- la:interpretation -->`, `<!-- la:limitations -->` | Paper claim vs. explanation vs. limits | Each required at least once with `--kind paper`; mark every block that states what the paper says with `la:paper-claim` and every block of your own explanation/examples with `la:interpretation` |
 | `<!-- la:predict -->`, `<!-- la:interpret -->` | Notebook prediction and interpretation cells | Notebook: ≥1 predict → code → interpret cycle; each predict is followed by code then interpret |
 
-It also flags: missing title, leftover template placeholders, unbalanced code fences or `$$`, the same heading (level 2 or deeper) repeated three or more times (template monotony), teacher-facing phrasing, notebooks with stored outputs, and notebook cells that fail in a clean kernel (`--execute`).
+It also flags: missing title, leftover template placeholders, unbalanced code fences or `$$`, the same heading (level 2 or deeper) repeated three or more times (template monotony), teacher-facing phrasing, notebooks shipped without outputs, `widgets.interact`-style calls (they stall execution), a referenced `*.companion.html` missing beside the lesson, and notebook cells that fail in a clean kernel (`--execute`).
 
 ## 2. Continuity audit (teaching quality)
 

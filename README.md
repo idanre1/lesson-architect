@@ -20,6 +20,7 @@ skills/lesson-architect/          ← the skill (this folder is what gets instal
 ├── references/
 │   ├── pedagogy.md               ← how to teach in an authored lesson
 │   ├── subject-adaptations.md    ← papers, math, piano, technical, notebooks
+│   ├── companion-canvas.md       ← companion page (*.companion.html) authoring rules
 │   ├── quality-review.md         ← structural/continuity/correctness audits, marker spec
 │   └── tutor-mode.md             ← interactive mode
 ├── assets/
@@ -27,6 +28,7 @@ skills/lesson-architect/          ← the skill (this folder is what gets instal
 │   ├── lesson-template.md
 │   └── notebook-template.ipynb   ← genuine nbformat-4 notebook
 └── scripts/check_lesson.py       ← structural checker (stdlib; optional nbformat/nbclient)
+extensions/lesson-companion/      ← Lesson Companion canvas (Copilot extension, see its README)
 examples/                         ← four sample lessons, each with blueprint + review
 evals/                            ← evaluation cases, defective fixtures, runner
 PROVENANCE.md                     ← sources inspected, ideas borrowed, licensing decisions
@@ -61,6 +63,21 @@ The checker needs only Python 3.9+. To execute notebooks (`--execute`), use an e
 ```bash
 uv venv ~/.venvs/lesson-architect && VIRTUAL_ENV=~/.venvs/lesson-architect uv pip install nbformat nbclient ipykernel
 ```
+
+## Install the Lesson Companion canvas (optional)
+
+The **Lesson Companion** canvas opens a lesson's `<lesson>.companion.html` (sliders and SVG charts) in a canvas panel and saves the learner's settings. See [extensions/lesson-companion/README.md](extensions/lesson-companion/README.md) for details. It installs as a user-scope Copilot extension, separately from the skill, so nothing loads twice:
+
+```bash
+mkdir -p ~/.copilot/extensions
+ln -s "$PWD/extensions/lesson-companion" ~/.copilot/extensions/lesson-companion
+```
+
+Then reload extensions in a running session (the agent's `extensions_reload`). A symlink picks up edits live; copy the folder instead if you do not keep the clone. The extension starts only when the canvas is first opened.
+
+## Notebook lessons: the default stack
+
+A notebook lesson ships **executed** (stored outputs back every number in the prose), draws its figures with Plotly, adds ipywidgets sliders through a display-handle helper (never `widgets.interact`, which stalls `nbconvert`), and comes with a companion page `<lesson>.companion.html` for the Lesson Companion canvas. Each piece degrades cleanly when unavailable. See `references/subject-adaptations.md` ("When to use a notebook") and `references/companion-canvas.md`.
 
 ## Use
 

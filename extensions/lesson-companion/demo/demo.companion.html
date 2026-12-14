@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="en">
+<head>
+	<meta charset="utf-8">
+	<meta name="viewport" content="width=device-width, initial-scale=1">
+	<title>Demo: fat tails at equal variance</title>
+	<link rel="stylesheet" href="/_la/base.css">
+</head>
+<body>
+	<h1>Lesson companion demo</h1>
+	<p>This page checks that the companion assets load: <code>base.css</code>, <code>companion.js</code> (<code>LA</code>), <code>plot.js</code> (<code>LAPlot</code>) and <code>rand.js</code> (<code>LARand</code>).</p>
+
+	<section class="la-panel" id="demo" aria-labelledby="demo-title">
+		<h2 id="demo-title">Unit-variance Student t versus the normal</h2>
+		<p>Both curves have variance 1. Lower <em>ν</em> moves probability from the shoulders into the centre and the tails. Switch on the log scale to see the tails.</p>
+		<div class="la-controls" id="demo-controls"></div>
+		<div class="la-plot-box" id="demo-plot"></div>
+		<p id="demo-sample" class="la-muted" aria-live="polite"></p>
+	</section>
+
+	<script src="/_la/companion.js"></script>
+	<script src="/_la/plot.js"></script>
+	<script src="/_la/rand.js"></script>
+	<script>
+	(function () {
+		'use strict';
+		var xs = [];
+		for (var i = 0; i <= 480; i++) {
+			xs.push(-6 + 12 * i / 480);
+		}
+		var state = { nu: 5, logy: false };
+
+		function draw() {
+			var nu = state.nu;
+			LAPlot.line('demo-plot', {
+				title: 'Density of the unit-variance t (ν = ' + nu.toFixed(1) + ') and N(0, 1)',
+				xlabel: 'x (standard deviations)',
+				ylabel: state.logy ? 'density (log scale)' : 'density',
+				ylog: state.logy,
+				ylim: state.logy ? [1e-6, 1] : undefined,
+				series: [
+					{ name: 'unit-variance t, ν = ' + nu.toFixed(1), x: xs, y: xs.map(function (x) { return LARand.unitTPdf(x, nu); }) },
+					{ name: 'normal', x: xs, y: xs.map(LARand.normPdf), dash: true }
+				],
+				vlines: [{ x: -3, label: '−3' }, { x: 3, label: '+3' }]
+			});
+		}
+
+		LA.ready.then(function () {
+			LA.slider({
+				panel: 'demo', key: 'nu', label: 'Degrees of freedom ν', min: 2.1, max: 30, step: 0.1, value: 5,
+				parent: 'demo-controls',
+				format: function (v) { return v.toFixed(1); },
+				onInput: function (v) { state.nu = v; draw(); }
+			});
+			LA.checkbox({
+				panel: 'demo', key: 'logy', label: 'Log scale for density', value: false,
+				parent: 'demo-controls',
+				onChange: function (v) { state.logy = v; draw(); }
+			});
+			LA.button({
+				label: 'Draw 20,000 samples', parent: 'demo-controls',
+				onClick: function () {
+					var r = LARand.rng(12345);
+					var draws = [];
+					for (var k = 0; k < 20000; k++) {
+						draws.push(r.unitT(state.nu));
+					}
+					var beyond = draws.filter(function (v) { return Math.abs(v) > 3; }).length / draws.length;
+					var msg = 'Sample SD ' + LARand.sd(draws).toFixed(3) + '; share beyond ±3: ' + (100 * beyond).toFixed(2)
+						+ '% (normal: 0.27%); 99th percentile ' + LARand.quantile(draws, 0.99).toFixed(2) + '.';
+					document.getElementById('demo-sample').textContent = msg;
+				}
+			});
+		});
+	})();
+	</script>
+</body>
+</html>

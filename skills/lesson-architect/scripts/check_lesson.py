@@ -268,9 +268,18 @@ def check_notebook(path: Path, args, rep: Report) -> None:
     types = [c.get("cell_type") for c in cells]
     rep.check(types.count("code") >= 1 and types.count("markdown") >= 2,
               "Mix of markdown and code cells", f"{types.count('markdown')} md, {types.count('code')} code")
-    with_out = [i for i, c in enumerate(cells) if c.get("cell_type") == "code" and (c.get("outputs") or c.get("execution_count"))]
-    rep.check(not with_out, "Shipped without outputs (predictions stay genuine)",
-              f"cells with outputs/execution counts: {with_out[:8]}", warn=True)
+    with_out = [i for i, c in enumerate(cells) if c.get("cell_type") == "code" and c.get("outputs")]
+    rep.check(bool(with_out), "Shipped executed (stored outputs back the numbers in the prose)",
+              "no code cell has stored outputs", warn=True)
+    stalls = [i for i, c in enumerate(cells)
+              if c.get("cell_type") == "code" and re.search(r"\binteract(ive|ive_output)?\s*\(", src(c))]
+    rep.check(not stalls, "No widgets.interact/interactive/interactive_output (they stall nbclient; use a display handle)",
+              f"cells: {stalls[:8]}", warn=True)
+    companions = sorted({m for c in cells if c.get("cell_type") == "markdown"
+                         for m in re.findall(r"[\w.-]+\.companion\.html", src(c))})
+    missing = [m for m in companions if not (path.parent / m).is_file()]
+    if companions:
+        rep.check(not missing, "Referenced companion page exists beside the lesson", f"missing: {missing}", warn=True)
 
     # Prediction → experiment → interpretation cycles
     seq = []

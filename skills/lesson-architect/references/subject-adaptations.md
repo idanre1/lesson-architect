@@ -105,5 +105,24 @@ Rules:
 
 - Use code only when it contributes to learning; explanation stays in markdown cells.
 - Prefer the standard library; if a package is needed, install it in a clearly marked setup cell and say why it is needed.
-- Ship the notebook **without outputs** so predictions are genuine; execute a copy in a clean kernel to verify, and report any cell that was not executed and why.
-- Practice cells contain stubs (`...` or `# your code here`) that do not crash the notebook when run unchanged; keep worked solutions in a separate markdown section at the end (or in collapsed `<details>` blocks).
+- **Ship the notebook executed**, top to bottom in a clean kernel, with its outputs stored, so every number quoted in a markdown cell can be checked against an output. Tell the learner in the orientation to use *Clear All Outputs* first if they want honest predictions. After every re-run, re-check each number in the prose against the stored outputs, and report any cell that was not executed and why.
+- Practice cells contain stubs (`...;` or `# your code here`) that do not crash or print when run unchanged; keep worked solutions in a separate markdown section at the end (or in collapsed `<details>` blocks).
+
+**Interactive defaults** (the notebook default stack in SKILL.md):
+
+- **Figures:** Plotly, with a title, axis labels with units, and a legend. Set `pio.renderers.default = "plotly_mimetype+notebook_connected"` in the setup cell, so plotly.js loads from a CDN instead of bloating the `.ipynb`.
+- **Sliders:** ipywidgets, only where varying one parameter teaches something (a tail index, a threshold, a window). Use `continuous_update=False` and keep each redraw under about a second.
+- **Never use `widgets.interact` or `interactive_output`.** Their output widget stalls `nbclient`/`nbconvert` execution, sometimes for the whole timeout. Use a display-handle helper instead: the plot function *returns* a figure, the helper shows it with `display(fig, display_id=True)`, and slider `observe` callbacks call `handle.update(new_fig)`:
+
+  ```python
+  def live(make_fig, **sliders):
+      # Draw make_fig(**values) as a normal output, then redraw it in place whenever a slider moves.
+      values = lambda: {name: w.value for name, w in sliders.items()}
+      handle = display(make_fig(**values()), display_id=True)
+      for w in sliders.values():
+          w.observe(lambda _: handle.update(make_fig(**values())), names="value")
+      display(widgets.HBox(list(sliders.values())))
+  ```
+
+  The stored output is the figure at the default slider values, so an executed notebook still reads correctly without a kernel.
+- **Companion canvas:** write `<lesson-name>.companion.html` beside the notebook, with one panel per experiment worth playing with, following [companion-canvas.md](companion-canvas.md). Mention it in the orientation. It complements the notebook; it never replaces a computation the prose relies on.

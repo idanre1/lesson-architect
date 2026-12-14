@@ -4,13 +4,13 @@
 			"path": "."
 		},
 		{
-			"path": "../../../../datadrive/tmp/claude/uploads"
+			"path": "/datadrive/scratch/upload"
 		},
 		{
 			"path": "../skills/video_analyzer_skill"
 		},
 		{
-			"path": "../../../../datadrive/scratch/video"
+			"path": "/datadrive/scratch/video"
 		}
 	]
 }
